@@ -56,7 +56,7 @@ See the [education index (Chinese)](education/README.md) for installation guidan
 
 ---
 
-### 🎨 Design & Frontend (`design/`, 5)
+### 🎨 Design & Frontend (`design/`, 6)
 
 | Skill | Purpose | Documentation |
 | --- | --- | --- |
@@ -65,6 +65,7 @@ See the [education index (Chinese)](education/README.md) for installation guidan
 | `huashu-design` | One prompt → high-fidelity HTML prototypes, slides, animation, visualization, design reviews; three directions first (MIT) | [README](design/huashu-design/README.md) |
 | `md-prd-to-html-prototype` | Local Markdown PRD → single-file low-fidelity HTML prototype; fields come from the document, gaps are asked first | [README](design/md-prd-to-html-prototype/README.md) |
 | `modern-web-guidance` | Reference skill: retrieve from 209 bundled modern Web guides before writing UI; offline, self-contained, Chinese-driven | [README](design/modern-web-guidance/README.md) |
+| `diagram-design` | 54 editorial diagram types as one HTML + SVG file; imports Mermaid / draw.io. Simplified Chinese labels use Noto Sans SC (MIT) | [README](design/diagram-design/README.md) |
 
 > The guides are verbatim upstream English copies (CC-BY 4.0 / code Apache-2.0); credit in [ATTRIBUTION.md](design/modern-web-guidance/ATTRIBUTION.md). When overlaid with generator skills, those skills still own the layout, layers, and components.
 
@@ -168,12 +169,13 @@ ncepu_ideal-skills/
 │   ├── superpowers-zh/                             # 🧠 20 general workflow skills (single source of truth)
 │   ├── 使用说明.md
 │   └── 关于开源需求分析技能.md
-├── 📁 design/                                      # 🎨 Design & frontend (5 skills)
+├── 📁 design/                                      # 🎨 Design & frontend (6 skills)
 │   ├── common-website-design/                      # README + SKILL + PLAN + designs/ references/ scripts/
 │   ├── frontend-design/                            # SKILL.md
 │   ├── huashu-design/                              # README(.en) + SKILL + assets/ demos/ references/ scripts/
 │   ├── md-prd-to-html-prototype/                   # README + SKILL + references/ resources/ scripts/
-│   └── modern-web-guidance/                        # README + SKILL + ATTRIBUTION + resources/ (209 guides)
+│   ├── modern-web-guidance/                        # README + SKILL + ATTRIBUTION + resources/ (209 guides)
+│   └── diagram-design/                             # 📐 54 HTML/SVG diagram types (MIT, Simplified Chinese fonts)
 ├── 📁 sql-to/                                      # 🏭 SQL -> backend scaffolds (4 skills, README + SKILL + resources/)
 │   ├── sql-to-fastapi-restfulapi-scaffold/
 │   ├── sql-to-flask-restfulapi-scaffold/

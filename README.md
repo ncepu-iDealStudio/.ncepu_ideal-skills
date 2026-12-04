@@ -46,7 +46,7 @@
 
 ---
 
-### 🎨 设计与前端（`design/`，5 个）
+### 🎨 设计与前端（`design/`，6 个）
 
 | 技能 | 说明 | 文档 |
 | --- | --- | --- |
@@ -55,6 +55,7 @@
 | `huashu-design` | 花叔 Design：一句话产出高保真 HTML 原型、幻灯片、动画、可视化与专家评审；先出三方向初稿供选择（MIT） | [README](design/huashu-design/README.md) |
 | `md-prd-to-html-prototype` | 读取本地 Markdown PRD → 单文件 HTML 低保真原型；字段以文档为准，信息不足先提问 | [README](design/md-prd-to-html-prototype/README.md) |
 | `modern-web-guidance` | 参考型：编写 Web 前端前检索随仓库自带的 209 份现代平台指南，离线自包含、中文驱动 | [README](design/modern-web-guidance/README.md) |
+| `diagram-design` | 54 种编辑式示意图：单文件 HTML + SVG，可导入 Mermaid / draw.io；简体中文标签走 Noto Sans SC（MIT） | [README](design/diagram-design/README.md) |
 
 > `modern-web-guidance` 的指南为上游英文原文（CC-BY 4.0 / 代码 Apache-2.0），署名见 [ATTRIBUTION.md](design/modern-web-guidance/ATTRIBUTION.md)。它与具体生成技能叠加时，后者仍决定目录、分层与组件库。
 
@@ -157,7 +158,7 @@
 - `best-paper-writing` 主体为 **CC BY 4.0**（需署名，可商用），exemplars 中的论文短句引用**不在许可范围内、严禁复制进新论文**，基础技能部分为 MIT；详见 [`references/PROVENANCE.md`](research/best-paper-writing/references/PROVENANCE.md)
 - ⚠️ `gorden-ppt-skill` 代码为 **MIT**，但 `templates/` 模板视觉资产**非商业 + 上游禁止二次分发**（版权归原模板作者），仅限个人学习研究，**严禁商用**；已为 WorkBuddy 做环境适配（自动更新改可选、Windows/依赖注记）；详见 [`references/PROVENANCE.md`](ppt/gorden-ppt-skill/references/PROVENANCE.md)
 - `last30days` 为 **MIT** 许可；自带 Python 调研引擎（需 Python 3.12+），多数据源凭据**可选**（首次使用有 setup wizard 引导，亦有 keyless 模式）；调研境外平台需网络可达；详见 [`references/PROVENANCE.md`](info-research/last30days/references/PROVENANCE.md)
-- `auto-empirical-research` 合集为 **CC BY-SA 4.0**，选择性收录 6 项科研技能。`experiment-plan` 和 `check-citations` 支持单独安装；`idea-discovery` 仍依赖未收录的上游组件，`openalex` 和 `bibliometrix-guide` 有外部运行要求。见[科研技能安装指南](research/README.md)和[来源与许可](research/auto-empirical-research/references/PROVENANCE.md)。
+- `auto-empirical-research` 合集为 **CC BY-SA 4.0**，选择性收录 6 项科研技能，不镜像上游 23,000+ 条目录。`idea-discovery`、`experiment-plan` 和 `check-citations` 可单独使用；`openalex` 和 `bibliometrix-guide` 有外部运行要求。见[科研技能安装指南](research/README.md)和[来源与许可](research/auto-empirical-research/references/PROVENANCE.md)。
 - `agentero-skills` 为 **MIT**（源自 Agentero 应用）。`paper-reader` 不依赖 Agentero CLI 或 Vault，默认在对话交付，配图提取可选；`research-paper-writing` 可独立使用。见[改造说明](research/agentero-skills/references/PROVENANCE.md)。
 - `deep-research-auditable` 为 **MIT**（源自 hyderhusainarastu/deep-research-skill）。因技能名与原 `supervisor-skills/deep-research` 冲突，本地改名并同步更新测试断言；两个 Python 脚本仅依赖标准库、离线可用，收录时 `pytest` 12 项全通过。见[来源与许可](research/deep-research-auditable/references/PROVENANCE.md)与[中文导读](research/deep-research-auditable/README.zh-CN.md)。
 - `academic-research-skills` 为 **CC BY-NC 4.0**（Cheng-I Wu，非商业、需署名，**不受 MIT 覆盖**）。五个技能必须连同 `shared/` 与 `scripts/` 整套使用；其中的 `deep-research` 不要和 `supervisor-skills/deep-research` 装进同一技能目录。见[来源与许可](research/academic-research-skills/references/PROVENANCE.md)。
@@ -179,12 +180,13 @@ ncepu_ideal-skills/
 │   ├── superpowers-zh/                             # 🧠 20 个通用工作流技能（唯一本体）
 │   ├── 使用说明.md
 │   └── 关于开源需求分析技能.md
-├── 📁 design/                                      # 🎨 设计与前端（5 个技能）
+├── 📁 design/                                      # 🎨 设计与前端（6 个技能）
 │   ├── common-website-design/                      # README + SKILL + PLAN + designs/ references/ scripts/
 │   ├── frontend-design/                            # SKILL.md
 │   ├── huashu-design/                              # README(.en) + SKILL + assets/ demos/ references/ scripts/
 │   ├── md-prd-to-html-prototype/                   # README + SKILL + references/ resources/ scripts/
-│   └── modern-web-guidance/                        # README + SKILL + ATTRIBUTION + resources/（209 份指南）
+│   ├── modern-web-guidance/                        # README + SKILL + ATTRIBUTION + resources/（209 份指南）
+│   └── diagram-design/                             # 📐 54 种 HTML/SVG 示意图（MIT，含简体字体适配）
 ├── 📁 sql-to/                                      # 🏭 SQL → 后端脚手架（4 个技能，README + SKILL + resources/）
 │   ├── sql-to-fastapi-restfulapi-scaffold/
 │   ├── sql-to-flask-restfulapi-scaffold/

@@ -43,7 +43,7 @@
 
 从研究方向到落地实验的自动化流水线：
 
-- **idea-discovery**：找 idea 全流程——从宽泛方向出发，产出经试点验证的想法清单。**从零开始找研究方向时使用**。
+- **idea-discovery**：从宽泛方向产出文献版图、候选想法、查新结论和实验计划。不运行试验，也不调用未收录的上游技能。**从零开始找研究方向时使用**。
 - **dblp-api**：通过 DBLP 检索计算机科学领域的论文、作者、会议期刊。**查某位学者/某个会议的发表记录时使用**。
 - **openalex**：通过 OpenAlex 检索学术文献元数据（DOI、ORCID、h 指数、引用追踪、机构信息）。**跨学科文献检索与引用分析时使用**。
 - **bibliometrix-guide**：用 R 的 bibliometrix 包做科学制图与文献计量分析。**需要做领域文献计量、共被引分析时使用**。
@@ -146,7 +146,7 @@ Copy-Item -LiteralPath $src -Destination $target -Recurse -ErrorAction Stop
 | 请用英文写引言，并用中文解释写作取舍。 | 英文引言、中文说明，正文与说明不互相套用语言默认值。 |
 | Review this Chinese manuscript and report issues in English. | English review report; Chinese prose is checked using Chinese writing conventions. |
 
-`idea-discovery` 尚依赖未收录的上游技能及包外资料，不纳入首批单装。文字起草、综述和润色按需增加对应技能即可。
+`idea-discovery` 已改为单技能流程，可单独点名。`openalex` 仍要另行安装 CLI，`bibliometrix-guide` 仍要本机 R。文字起草、综述和润色按需增加对应技能即可。
 
 ## 推荐使用路径
 

@@ -1,5 +1,6 @@
-<!-- 本仓库编辑注记（2026-11-25）：此文件为上游 Auto-Empirical-Research-Skills 仓库级 README 原文快照，仅作背景参考。
+<!-- 本仓库编辑注记（2026-11-25，2026-12-04 复核）：此文件为上游 Auto-Empirical-Research-Skills 仓库级 README 原文快照，仅作背景参考。
 本目录只选择性收录了其中 6 项技能（见 references/PROVENANCE.md），文内链接指向的上游仓库文件（docs/、catalog/ 等）未收录，点击会失效；请回上游仓库查阅。
+2026-12-04 复核时上游已膨胀到约 75MB、自称 23,000+ 条技能，仍不整库收录。idea-discovery 已改成不依赖未收录斜杠技能的单技能流程。
 
 -->
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)

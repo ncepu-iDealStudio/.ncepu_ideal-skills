@@ -30,18 +30,17 @@
 
 `shared-references/` 按**传递闭包**收录：idea-discovery 与 experiment-plan 直接引用 6 个文件（reviewer-backends / external-cadence / output-composition / output-versioning / output-manifest / output-language），其中 external-cadence 传递引用 `acceptance-gate.md`、output-composition 传递引用 `review-tracing.md`，合计 8 个文件，已验证闭包内不再有其他依赖、相对链接全部可解析。
 
-## 未收录的上游依赖（后续改造清单）
+## 未收录的上游依赖
 
-以下依赖在当前选择性收录中缺失，独立使用时相关环节会"踩空"：
+上游是技能目录，不是一个可独立运行的技能。2026-12-04 复核时仓库约 75MB、目录自称 23,000+ 条技能，且大量条目互相调用 Codex、飞书、GPU 和未收录的斜杠技能。本目录仍只保留下面 6 项，不整库镜像。
 
-| 缺失项 | 引用方 | 说明 |
-|--------|--------|------|
-| `idea-creator` 技能 | idea-discovery（管线末段衔接） | 小规模试验执行技能，需单独收录或删改衔接 |
-| `openalex` CLI 本体 | openalex | 技能只是 CLI 使用指南，命令行工具需另行安装 |
-| R + bibliometrix 包 | bibliometrix-guide | 运行环境需自备 R 与 bibliometrix；部分文献数据库需订阅 |
-| `mcp__codex__codex` MCP | idea-discovery（allowed-tools + reviewer 后端） | Codex 专用 MCP 工具，其他平台需替换评议后端（见 shared-references/reviewer-backends.md） |
+| 仍需外部环境 | 引用方 | 说明 |
+| --- | --- | --- |
+| `openalex` CLI 本体 | openalex | 技能是 CLI 用法，命令行工具需另行安装 |
+| R + bibliometrix 包 | bibliometrix-guide | 运行环境需自备；部分文献数据库需订阅 |
 
 ## Harness 适配记录
 
 - `experiment-plan` 移除上游命令、宿主专用工具声明和包外参考协议的硬依赖；接受用户直接提供的方案，默认不写文件、不执行实验。
 - `check-citations` 原实现实际硬依赖 `requests`；现改为标准库。无匹配且存在服务失败时返回 `unverified`，并在 JSON 中记录 `source_errors`。以离线测试覆盖超时、限流、成功但无匹配和 JSON 输出。
+- `idea-discovery`（2026-12-04）不再转调未收录的 `/research-lit`、`/idea-creator`、`/novelty-check`、`/research-review`、`/research-refine-pipeline`，也不再要求 Codex MCP、飞书或 `run_state.py`。文献、候选想法、查新、同会话质疑和实验计划在本技能内完成。未执行的试验写 `NOT RUN`，不编造试点涨幅或外部审稿分数。默认在对话交付，用户要求时才写 `idea-stage/IDEA_REPORT.md`。
