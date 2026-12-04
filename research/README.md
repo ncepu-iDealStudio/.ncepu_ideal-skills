@@ -1,6 +1,6 @@
 # research 技能分类说明
 
-本目录收录 **6 个技能包、23 个科研技能**，覆盖选题、文献调研、实验设计、论文写作和投稿前审查。技能可用中文或英文发起；在 WorkBuddy 或 DSH 中优先安装当前任务需要的技能，不必一次安装整个合集。已有上游依赖的技能见下文说明。
+本目录收录 **7 个技能包、28 个科研技能**，覆盖选题、文献调研、实验设计、论文写作、评审修订和投稿前审查。技能可用中文或英文发起；在 WorkBuddy 或 DSH 中优先安装当前任务需要的技能，不必一次安装整个合集。已有上游依赖的技能见下文说明。
 
 **English quick start:** Pick `paper-reader` to explain one paper, `research-weave` to prioritize readings, `deep-research` (in `supervisor-skills`) for a literature synthesis, `deep-research-auditable` for an auditable multi-source evidence trail, or `experiment-plan` to design experiments without running them. Import the complete skill folder through WorkBuddy’s Skills UI, or place it directly under `.dsh/skills/` or `.agents/skills/` in a DSH project. Ask in English or Chinese and specify the deliverable language if it differs from your request.
 
@@ -14,6 +14,7 @@
 | best-paper-writing | 1 | 顶会最佳论文风格写作（60 篇获奖论文蒸馏） | CC BY 4.0 |
 | agentero-skills | 2 | 论文精读讲解 + ML 论文写作示例库 | MIT |
 | deep-research-auditable | 1 | 可审计深度研究：验证分级 + 饱和停止 + 有界否定（已改名避免同名冲突） | MIT |
+| academic-research-skills | 5 | 研究到定稿的人机协作流水线：调研、写作、评审、筛选、阶段调度 | CC BY-NC 4.0 |
 
 ## 各技能详细介绍
 
@@ -80,6 +81,20 @@
 
 **适用场景**：严谨的文献/证据盘点、需要区分"搜到"与"真读"、需要诚实报告负面证据时。**不适用**：快速事实查询（用普通检索即可）。与 `supervisor-skills/deep-research`（偏出综述报告）、`research-weave`（偏决定读什么）互补。详见[中文导读](deep-research-auditable/README.zh-CN.md)与[来源与许可](deep-research-auditable/references/PROVENANCE.md)。
 
+### 7. academic-research-skills — 学术研究流水线（5 项）
+
+来源：[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.24.5（Cheng-I Wu，**CC BY-NC 4.0**）
+
+人机协作的研究到定稿流程。每个阶段停下来等研究者确认，不代替作者，也不执行实验。
+
+- **deep-research**：文献调研、事实核查、系统综述。**开题和文献阶段使用**。
+- **academic-paper**：按大纲、全文、修订、摘要、引用检查等模式写论文。**动笔和改稿时使用**。
+- **academic-paper-reviewer**：多角色、带证据的评审意见。**投稿前或收到意见前使用**。
+- **academic-pipeline**：把上面几步串成可暂停的流水线。**要从问题走到定稿、并在每阶段确认时使用**。
+- **sr-screener**：按研究者确认的规则筛选系统综述记录，并给出 PRISMA 计数。**已经有数据库导出、要做筛选时使用**。
+
+**必须整套使用。** 五个技能引用套件根目录的 `shared/` 和 `scripts/`，不能把单个技能目录单独装进扁平技能目录。技能名 `deep-research` 与 `supervisor-skills/deep-research` 冲突，不要把两者装在一起。Claude Code 的斜杠命令和 hooks 不会自动出现在其他工具里。详见[本地使用说明](academic-research-skills/本地使用说明.md)与[来源与许可](academic-research-skills/references/PROVENANCE.md)。
+
 ## 使用说明
 
 1. **安装单位**：安装包含 `SKILL.md` 的整棵子目录，保留其中的 `references/`、`scripts/`、`assets/` 等资源。入口的 YAML 至少有 `name` 和 `description`；不要把合集外壳当成技能，也不要只复制入口文件。分发或分享前，按对应来源说明附上合集或技能级许可与署名。
@@ -87,7 +102,7 @@
    - **DSH**：将各技能并列放进研究项目的 `.dsh/skills/` 或 `.agents/skills/`。例如 `.dsh/skills/research-weave/SKILL.md`。DSH 不递归发现嵌套技能；出现同名目录先检查现有版本，不覆盖。参见 [DSH 技能文档](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills)。
    - 若宿主没有技能注册功能，可以点名让助手读取对应入口并按文档执行；这不等同于自动发现。
 2. **补充资料**：多数技能在 `references/` 子目录存放详细方法论与示例，AI 会在需要时按 SKILL.md 的指引加载，无需人工预读。
-3. **许可合规**：本目录收录技能多数为 CC 系列（署名/非商业/相同方式共享）或 MIT 许可，使用前请阅读各技能包内的 `LICENSE` 与 `references/PROVENANCE.md`（含来源署名与本地改造记录）。**CC BY-NC-SA 类技能禁止商业用途**。
+3. **许可合规**：本目录收录技能多数为 CC 系列（署名/非商业/相同方式共享）或 MIT 许可，使用前请阅读各技能包内的 `LICENSE` 与 `references/PROVENANCE.md`（含来源署名与本地改造记录）。**CC BY-NC 与 CC BY-NC-SA 类技能禁止商业用途**。`academic-research-skills` 是 CC BY-NC 4.0，且五个技能必须连同套件根目录的 `shared/`、`scripts/` 一起使用。
 4. **改造说明**：部分技能（agentero-skills、check-citations 等）经过本地适配改造，详情见各技能包 `references/PROVENANCE.md` 中的改造记录表。
 
 ## 中英文适配原则 / Chinese and English
@@ -140,3 +155,4 @@ Copy-Item -LiteralPath $src -Destination $target -Recurse -ErrorAction Stop
 - **实验设计**：experiment-plan（产出消融矩阵与算力预算）
 - **论文写作**：tech-paper-template 搭骨架 → paper-writer / bestpaper-writing / research-paper-writing 起草 → intro-drafter 攻克 Introduction → paper-polish 润色 → figure-designer / drawio-reconstruction 处理配图
 - **投稿与答辩**：check-citations 核查引用 → pre-submission-reviewer 模拟审稿 → rebuttal-guidance 撰写回复策略
+- **整篇论文流水线**：`academic-research-skills` 从调研写到定稿并在每阶段确认。它与上面的技能互补，但其中的 `deep-research` 不能和 `supervisor-skills/deep-research` 装在同一个技能目录里

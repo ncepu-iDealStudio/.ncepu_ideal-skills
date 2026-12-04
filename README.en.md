@@ -142,12 +142,14 @@ See the [education index (Chinese)](education/README.md) for installation guidan
 | `supervisor-skills` (`research/`) | 12 research skills (idea evaluation, literature review, paper writing, pre-submission review, rebuttal) | [Chinese guide](research/supervisor-skills/README.zh-CN.md) |
 | `research-weave` (`research/`) | Paper prospecting: decide which papers deserve deep reading; Scout / Map / Update modes produce reading recommendations, a traceable evidence ledger, and search records | [SKILL.md](research/research-weave/SKILL.md) |
 | `best-paper-writing` (`research/`) | Award-paper-style writing: abstract / intro / method / experiments / figures distilled from 60 CVPR / ICCV / NeurIPS papers, with a built-in draft checker | [SKILL.md](research/best-paper-writing/skills/bestpaper-writing/SKILL.md) · [upstream README](research/best-paper-writing/README.md) |
+| `academic-research-skills` (`research/`) | Five-skill research-to-manuscript pipeline (CC BY-NC 4.0). Keep the suite together with `shared/` and `scripts/`; its `deep-research` name clashes with `supervisor-skills` | [Local notes](research/academic-research-skills/本地使用说明.md) · [PROVENANCE](research/academic-research-skills/references/PROVENANCE.md) |
 | `superpowers-zh` (`requirements_analysis/`) | 20 general workflow skills (brainstorming, writing-plans, executing-plans, subagent-driven-development, systematic-debugging, TDD, etc.), ready to install into any Skill-capable AI tool | Directory: `requirements_analysis/superpowers-zh/` |
 
 - The 12 research skills must be **installed as one group** (they reference each other); most are pure prompts, while `drawio-reconstruction` also needs Python scripts and the draw.io CLI
 - ⚠️ `supervisor-skills` is **CC BY-NC-SA 4.0** (non-commercial, share-alike) and **not covered by MIT**. Read [`references/PROVENANCE.md`](research/supervisor-skills/references/PROVENANCE.md) before commercial use
 - `research-weave` is **MIT** licensed and self-contained (validation script uses only the Python standard library); it complements `supervisor-skills/deep-research`
 - `best-paper-writing` is mainly **CC BY 4.0** (attribution required, commercial use allowed); short excerpted sentences in its exemplars are **not** licensed for copying into new papers, and the base skill is MIT. See [`references/PROVENANCE.md`](research/best-paper-writing/references/PROVENANCE.md)
+- `academic-research-skills` is **CC BY-NC 4.0** (Cheng-I Wu; non-commercial, attribution required, **not covered by MIT**). Use the five skills together with `shared/` and `scripts/`. Do not install its `deep-research` beside `supervisor-skills/deep-research`. See [`references/PROVENANCE.md`](research/academic-research-skills/references/PROVENANCE.md)
 - ⚠️ `gorden-ppt-skill` code is **MIT**, but the visual assets in `templates/` are **non-commercial and must not be redistributed** (copyright stays with the original template authors) — personal study and research only, **no commercial use**. Adapted for WorkBuddy (optional auto-update, Windows/dependency notes); see [`references/PROVENANCE.md`](ppt/gorden-ppt-skill/references/PROVENANCE.md)
 
 ---
@@ -203,7 +205,8 @@ ncepu_ideal-skills/
 ├── 📁 research/
 │   ├── best-paper-writing/                         # 🏆 Award-paper-style writing (CC BY 4.0, CVPR templates & corpus)
 │   ├── research-weave/                             # 🧵 Paper prospecting skill (MIT, SKILL + references/ + scripts/)
-│   └── supervisor-skills/                          # 🔬 12 research skills (CC BY-NC-SA 4.0)
+│   ├── supervisor-skills/                          # 🔬 12 research skills (CC BY-NC-SA 4.0)
+│   └── academic-research-skills/                   # 📚 Research-to-manuscript suite, 5 skills (CC BY-NC 4.0)
 ├── 📁 ppt/                                         # 📊 PPT generation (1 skill)
 │   └── gorden-ppt-skill/                           # 🎨 21 Chinese-template PPT generation (code MIT / templates non-commercial)
 ├── 📁 others/
@@ -281,4 +284,4 @@ Contributions are welcome, especially new Skills or improvements to existing one
 
 ## 📄 License
 
-There is no single repository-wide LICENSE file at the root; individual skills carry their own licenses (`database-schema-designer`, `security-audit`, `huashu-design`, etc. are MIT; `modern-web-guidance` see `ATTRIBUTION.md`). `research/supervisor-skills` is **CC BY-NC-SA 4.0** and not covered by MIT. Check each skill's license before redistribution.
+There is no single repository-wide LICENSE file at the root; individual skills carry their own licenses (`database-schema-designer`, `security-audit`, `huashu-design`, etc. are MIT; `modern-web-guidance` see `ATTRIBUTION.md`). `research/supervisor-skills` is **CC BY-NC-SA 4.0** and `research/academic-research-skills` is **CC BY-NC 4.0**; neither is covered by MIT. Check each skill's license before redistribution.

@@ -32,7 +32,7 @@
 
 ## 🎯 技能清单
 
-技能按目录分类，下文列出主要技能与合集，另有 `requirements_analysis/spec-kit` 工具包、20 个通用工作流技能、1 组科研技能集（`supervisor-skills`）与 1 组计算机科研实证精选集（`auto-empirical-research`，6 项技能）。
+技能按目录分类，下文列出主要技能与合集，另有 `requirements_analysis/spec-kit` 工具包、20 个通用工作流技能、科研技能合集（含 `supervisor-skills`、`auto-empirical-research` 与 `academic-research-skills`）。
 
 ### 📋 需求分析与设计（`requirements_analysis/`，3 个技能）
 
@@ -148,6 +148,7 @@
 | `auto-empirical-research`（`research/`） | 计算机科研实证精选 6 项：idea-discovery（找 idea 全流程）、experiment-plan（主张倒推实验）、dblp-api / openalex / bibliometrix-guide（文献检索与计量）、check-citations（引用真实性核查，自带脚本） | [PROVENANCE](research/auto-empirical-research/references/PROVENANCE.md) |
 | `agentero-skills`（`research/`） | Agentero 工作台技能精选 2 项（已独立化改造）：中英文论文精读 `paper-reader`（可选讲义式笔记，已去 CLI 绑定）、论文写作规范 `research-paper-writing`（含 37 个写作示例） | [PROVENANCE](research/agentero-skills/references/PROVENANCE.md) |
 | `deep-research-auditable`（`research/`） | 可审计深度研究（MIT，源自上游 deep-research-skill；已改名避免与 supervisor-skills/deep-research 冲突）：验证分级 + 查询日志 + 饱和停止规则 + 有界否定结论，FULL 并行 / SCOPED 单聊两档，自带离线脚本与 12 项测试 | [中文导读](research/deep-research-auditable/README.zh-CN.md) · [PROVENANCE](research/deep-research-auditable/references/PROVENANCE.md) |
+| `academic-research-skills`（`research/`） | 学术研究流水线 5 项（CC BY-NC 4.0）：调研、写作、评审、系统综述筛选、阶段调度。须整套使用，技能名 `deep-research` 与 supervisor-skills 冲突 | [本地说明](research/academic-research-skills/本地使用说明.md) · [PROVENANCE](research/academic-research-skills/references/PROVENANCE.md) |
 | `superpowers-zh`（`requirements_analysis/`） | 20 个通用工作流技能（brainstorming、writing-plans、executing-plans、subagent-driven-development、systematic-debugging、TDD 等），供支持 Skill 的 AI 工具加载使用 | 目录：`requirements_analysis/superpowers-zh/` |
 
 - 12 个科研技能需**作为一组整体安装**（技能间相互引用），多数为纯提示词；`drawio-reconstruction` 额外依赖 Python 脚本与 draw.io CLI
@@ -159,6 +160,7 @@
 - `auto-empirical-research` 合集为 **CC BY-SA 4.0**，选择性收录 6 项科研技能。`experiment-plan` 和 `check-citations` 支持单独安装；`idea-discovery` 仍依赖未收录的上游组件，`openalex` 和 `bibliometrix-guide` 有外部运行要求。见[科研技能安装指南](research/README.md)和[来源与许可](research/auto-empirical-research/references/PROVENANCE.md)。
 - `agentero-skills` 为 **MIT**（源自 Agentero 应用）。`paper-reader` 不依赖 Agentero CLI 或 Vault，默认在对话交付，配图提取可选；`research-paper-writing` 可独立使用。见[改造说明](research/agentero-skills/references/PROVENANCE.md)。
 - `deep-research-auditable` 为 **MIT**（源自 hyderhusainarastu/deep-research-skill）。因技能名与原 `supervisor-skills/deep-research` 冲突，本地改名并同步更新测试断言；两个 Python 脚本仅依赖标准库、离线可用，收录时 `pytest` 12 项全通过。见[来源与许可](research/deep-research-auditable/references/PROVENANCE.md)与[中文导读](research/deep-research-auditable/README.zh-CN.md)。
+- `academic-research-skills` 为 **CC BY-NC 4.0**（Cheng-I Wu，非商业、需署名，**不受 MIT 覆盖**）。五个技能必须连同 `shared/` 与 `scripts/` 整套使用；其中的 `deep-research` 不要和 `supervisor-skills/deep-research` 装进同一技能目录。见[来源与许可](research/academic-research-skills/references/PROVENANCE.md)。
 - `patent-disclosure-skill` 为 **MIT**（源自 handsomestWei/patent-disclosure-skill）。10 个子技能的路由式合集，560 文件完整收录；核心路由与解读/检索流程无第三方依赖，Word 出图/公式/Mermaid 需 `requirements.txt`，CNIPA 抓取与 STEP 解析为可选；对照表/FTO 初筛/审查答复均为底稿，**不构成法律意见**。见[来源与许可](others/patent-disclosure-skill/references/PROVENANCE.md)与[中文导读](others/patent-disclosure-skill/README.zh-CN.md)。
 
 ---
@@ -217,7 +219,8 @@ ncepu_ideal-skills/
 │   ├── auto-empirical-research/                    # 🧪 实证科研精选 6 技能（CC BY-SA 4.0：idea/实验/文献计量/引用核查）
 │   ├── research-weave/                             # 🧵 论文淘金技能（MIT，SKILL + references/ + scripts/）
 │   ├── deep-research-auditable/                    # 🔍 可审计深度研究（MIT，已改名避免同名冲突；验证分级/饱和停止/离线脚本）
-│   └── supervisor-skills/                          # 🔬 12 个科研技能（CC BY-NC-SA 4.0）
+│   ├── supervisor-skills/                          # 🔬 12 个科研技能（CC BY-NC-SA 4.0）
+│   └── academic-research-skills/                   # 📚 研究到定稿 5 技能（CC BY-NC 4.0，须整套使用）
 ├── 📁 info-research/                               # 📰 全网信息调研（1 个技能）
 │   └── last30days/                                 # 🗞️ 最近 30 天全网舆情调研（MIT，自带 Python 引擎）
 ├── 📁 ppt/                                         # 📊 PPT 生成（1 个技能）
@@ -298,4 +301,4 @@ it-requirement-analysis（PRD / 验收标准）
 
 ## 📄 许可证
 
-仓库根目录未声明统一许可证文件；各技能自带其许可（`database-schema-designer`、`security-audit`、`huashu-design` 等为 MIT，`modern-web-guidance` 见 `ATTRIBUTION.md`）。`research/supervisor-skills` 为 **CC BY-NC-SA 4.0**，不受 MIT 覆盖。对外分发前请核对每个技能的许可声明。
+仓库根目录未声明统一许可证文件；各技能自带其许可（`database-schema-designer`、`security-audit`、`huashu-design` 等为 MIT，`modern-web-guidance` 见 `ATTRIBUTION.md`）。`research/supervisor-skills` 为 **CC BY-NC-SA 4.0**，`research/academic-research-skills` 为 **CC BY-NC 4.0**，二者都不受 MIT 覆盖。对外分发前请核对每个技能的许可声明。
