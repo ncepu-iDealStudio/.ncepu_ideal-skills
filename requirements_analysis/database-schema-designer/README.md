@@ -1,6 +1,6 @@
 # database-schema-designer
 
-从自然语言或已有库结构，设计 PostgreSQL、MySQL、SQLite 或 MongoDB 的数据模型。一句话需求会先用少量选项问清会改变表结构的产品决定；详细规格说明书则只确认没写清的点。PostgreSQL 与 MySQL 各用自己的写法，可以只做一种，也可以两种各出一份脚本。
+从自然语言、已有库结构或静态原型，设计 PostgreSQL、MySQL、SQLite 或 MongoDB 的数据模型。一句话需求会先用少量选项问清会改变表结构的产品决定；详细规格说明书和原型设计稿则先读完，只确认没写清、而且会改变表结构的点。PostgreSQL 与 MySQL 各用自己的写法，可以只做一种，也可以两种各出一份脚本。
 
 改编自 [OneWave AI 的 database-schema-designer](https://github.com/OneWave-AI/claude-skills/tree/main/database-schema-designer)（MIT）。署名见 `NOTICE` 和 `LICENSE`。
 
@@ -9,6 +9,7 @@
 - 新应用或新功能要建表、选主键、选索引、做多租户
 - 已有 SQL、Prisma、Drizzle 或迁移目录，要改表而不是另起一套
 - 用户只描述了业务，问「这些数据该怎么存」
+- 用户给出静态原型目录（HTML 页面、交互脚本、旁边的说明），要求先读原型再设计库
 
 本技能不负责把数据从一个数据库产品搬到另一个。
 
@@ -20,6 +21,8 @@
 
 用户另外给了详细的需求规格说明书时，先读说明书。已经写明的功能不再追问。只确认说明书没写清、而且不同答案会增减表或关系的点。默认最多 2 轮；没有这种缺口就直接设计。
 
+用户给出静态原型（例如「读 `test/prototype/pc_web` 的页面和交互后再设计」）时，按规格说明书处理，不按一句话需求。阅读顺序是：原型旁边的说明、共享交互脚本、当前页面、样例数据。说明和脚本里已经实现的规则（计费、幂等、登录门禁）视为已决定，不再追问。一个页面是一次查询或一次写入，不是一张表。`legacy/`、`archive/` 以及用户没点名的其他端不读。只确认会增减表或关系的缺口，默认最多 2 轮；没有这种缺口就直接设计。设计文档用「Prototype trace」记下读了哪些文件、跳过了哪些、每张表对应哪一屏或哪个存储键、哪些规则来自交互而不是页面标题。不另写一份需求说明书当作交付物。
+
 用户说「直接设计」就不再提问，把没问到的内容写成假设，然后给出建表脚本和设计文档。`shallow` / `medium` / `deep` 只在用户自己说出这些词时才加问查询量、保留和合规。
 
 ## 交付什么
@@ -28,7 +31,7 @@
 
 - 一种引擎：`schema.sql`（MongoDB 为 `schema.js`）
 - PostgreSQL 和 MySQL 都要：`schema.postgres.sql` 与 `schema.mysql.sql`
-- `database-design.md`：假设、关系、每张表的用途和索引
+- `database-design.md`：假设、关系、每张表的用途和索引。输入是原型时，另有 Prototype trace（读过的文件、跳过的文件、表与页面或存储键的对应、来自交互的规则）
 
 脚本里**每张表、每个字段都要带注释**，用用户的语言写业务含义（含单位与取值范围），不能只写表注释。MySQL 用字段 `COMMENT '...'` + 表 `COMMENT='...'`；PostgreSQL 用 `COMMENT ON COLUMN` + `COMMENT ON TABLE`；SQLite 用字段上方的 `--` 注释；MongoDB 用 `$jsonSchema` 里每个属性的 `description`。
 

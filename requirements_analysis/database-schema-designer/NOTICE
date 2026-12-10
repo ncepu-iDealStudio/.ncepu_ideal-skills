@@ -13,3 +13,4 @@ Modifications in this adaptation:
 - PostgreSQL 18-only syntax is gated on the detected version. Supabase is not assumed to be 18, and `auth.uid()` is not emitted outside Supabase.
 - MySQL generated-column substitutes document the query that must use that column. Accent-insensitive uniqueness is called out against PostgreSQL `lower()`.
 - MongoDB skips the relational key, foreign-key, and index steps.
+- A static prototype (HTML pages, interaction scripts, and the notes beside them) is a third input, read before questions and treated like a specification. Shared scripts outrank on-screen labels. One screen is a query or a write, not a table. The design document gains a Prototype trace; there is no separate requirements document. Archived trees and sibling clients outside the named path are not read unless the user includes them.

@@ -12,8 +12,9 @@ Do this silently. Do not ask the user which kind of input they gave.
 | --- | --- | --- |
 | Brief | A short description. Modules, roles, and flows are not spelled out. Example: "帮我设计一个技能交换 app 的后台数据库". | Ask a few product decisions as numbered choices. Default cap: **4** rounds. |
 | Spec | A requirements specification, PRD, or module list that already describes roles, features, and flows. | Read it first. Ask only to confirm gaps that still change the schema. Default cap: **2** rounds. Ask **0** questions when the spec already decides those points. |
+| Prototype | A directory or set of static pages (HTML, JS, CSS) plus the notes and interaction scripts beside them. Example: "读 `test/prototype/pc_web` 的原型和交互后再设计数据库". | Read it first, following [prototype.md](prototype.md). Treat the extracted model as a spec. Ask only to confirm gaps that still change the schema. Default cap: **2** rounds. Ask **0** questions when the pages and notes already decide those points. |
 
-A user-set cap always wins, including `0` (no questions; write assumptions and deliver). If the user names `shallow`, `medium`, or `deep`, follow that depth's extra scope in section 5 and do not ask them to confirm the depth. If they say "enough", "直接设计", "就按这些设计", or similar, stop immediately, even if rounds remain.
+A user-set cap always wins, including `0` (no questions; write assumptions and deliver). If the user names `shallow`, `medium`, or `deep`, follow that depth's extra scope in section 6 and do not ask them to confirm the depth. If they say "enough", "直接设计", "就按这些设计", or similar, stop immediately, even if rounds remain.
 
 One round is one assistant message that asks a question. Confirming a garbled answer does not consume another round.
 
@@ -30,7 +31,7 @@ Each round:
 - The last option is always "其他，我补充".
 - The question text stays in product language. Do not explain tables, keys, or indexes in the question.
 
-Skip a question when the conversation, the spec, or the codebase already answers it.
+Skip a question when the conversation, the spec, the prototype, or the codebase already answers it.
 
 ## 3. Brief: product decisions, then stop
 
@@ -81,11 +82,22 @@ Do not continue into ratings, payments, chat, or notifications unless the user b
 
 Example: the spec already says the users are students of one university, exchanges happen in person, and both sides rate each other after they meet. Do not ask who the audience is or whether it is online. Ask only if something that changes a table is missing, such as "评价是双方都提交才算完成，还是一方提交即可？" If the spec already answers that too, ask nothing.
 
-## 5. Optional depth override
+## 5. Prototype: read the screens and the behavior, then confirm only the gaps
+
+A path to static pages is not a brief. Do not open with "who is this for?" when the screens already show guests and signed-in members. Do not ask the user to narrate the prototype.
+
+1. Read in the order in [prototype.md](prototype.md): notes beside the prototype, shared behavior scripts, current pages, then seed data. Skip `legacy/` and `archive/` unless the user names them. Do not open sibling clients outside the path they gave.
+2. Split the facts into the same three lists as a spec: already decided, still changes the schema, nice to have. Screen filters and script rules (charge once, gift once, session expiry) are already decided. A capability the notes name but no screen shows is the second list, not a table to invent.
+3. Ask only from the second list, one decision per round, with numbered options, within the cap of 2.
+4. If the second list is empty, ask nothing. Start the design. Put decisions taken from the prototype under Assumptions, and write the Prototype trace in `database-design.md`.
+
+Example: the user says to read `test/prototype/pc_web` and design. The pages show a guest-browsable catalog, login, a shelf, upload, credits, and recharge. The shared script already charges a download once and gifts registration credits once. Do not ask who the audience is or whether downloads cost credits. The notes say an administrator maintains categories and the gift amount, and that this prototype has no admin screens. That is the one schema-changing question, if a round remains: include those admin tables now, or defer them? If the user says to design now, defer them and write that assumption.
+
+## 6. Optional depth override
 
 Use this section only when the user names a depth or a cap. It is not the opening question.
 
-| Depth | Default cap | Extra scope beyond sections 3 and 4 |
+| Depth | Default cap | Extra scope beyond sections 3, 4, and 5 |
 | --- | --- | --- |
 | shallow | 3 | Product decisions only. Engine if still unknown. |
 | medium | 6 | Plus the 3–5 main screens or queries, and whether the data is one community or many tenants. |
@@ -93,12 +105,14 @@ Use this section only when the user names a depth or a cap. It is not the openin
 
 A named cap replaces the default. `0` means design now.
 
+When the input is a prototype, the screens are already read. A named `medium` or `deep` spends the extra rounds on tenancy, volume, retention, audit, or compliance that the prototype leaves open, one decision per round. Do not ask the user to list screens the HTML already shows.
+
 Engine details when you do ask or assume:
 
 - Check `docker-compose.yml`, ORM config, a Supabase project, or a MySQL connection string before asking.
 - Supabase is not PostgreSQL 18. Read the project's major version.
 - If the user will next generate a backend with this repo's `sql-to-*` scaffolds, choose MySQL and write that down. Those skills expect MySQL `CREATE TABLE`.
 
-## 6. When to stop and design
+## 7. When to stop and design
 
-Stop when the cap is reached, the user says to design, or no schema-changing question remains. List the choices the user made and the assumptions for everything not asked. Then produce the schema script (or migrations, when a schema already exists) and `database-design.md`. Do not hold the deliverables for an unanswered nice-to-have question.
+Stop when the cap is reached, the user says to design, or no schema-changing question remains. List the choices the user made and the assumptions for everything not asked. Then produce the schema script (or migrations, when a schema already exists) and `database-design.md`. When the input was a prototype, include the Prototype trace from [prototype.md](prototype.md). Do not hold the deliverables for an unanswered nice-to-have question, and do not hold them for a separate requirements document.

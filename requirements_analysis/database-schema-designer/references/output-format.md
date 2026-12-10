@@ -16,7 +16,7 @@ Each schema script must follow that engine's reference: [postgres.md](postgres.m
 
 When the user already has a project layout, place the files where that project keeps schema and docs. If they use an ORM, you may also add equivalent model definitions as a supplementary file. Do not replace the required files with ORM models unless the user asks for that.
 
-Omit design-document sections that do not apply (for example, scaling notes for a small internal tool).
+Omit design-document sections that do not apply (for example, scaling notes for a small internal tool, or the Prototype trace when no prototype was read).
 
 ## 1. Schema script
 
@@ -39,9 +39,23 @@ Use this structure. When targeting both engines, keep one document, put engine-s
 # [Domain] database design - [Engine and version, or "PostgreSQL and MySQL"]
 
 ## Assumptions
-- [Product decisions the user chose, and decisions taken from a specification without asking]
+- [Product decisions the user chose, and decisions taken from a specification or a prototype without asking]
 - [Assumptions for decisions that were not asked because the cap was reached]
 - [Volumes, tenancy, engine defaults, and anything else inferred rather than stated]
+
+## Prototype trace
+[Only when the input was a static prototype. Omit this section for a brief or a spec that had no prototype.]
+
+- **Read:** [paths actually opened: notes, shared scripts, current pages, seed data]
+- **Skipped:** [legacy or archive directories, and sibling clients outside the path the user named]
+- **Tables:**
+
+  | Table | Evidence |
+  |---|---|
+  | [table] | [screen, storage key, or function that forced this table] |
+
+- **Rules from interaction:** [idempotent writes, prices, session expiry, guest versus member — rules taken from scripts, not from headings]
+- **Named but not in the prototype:** [capabilities the notes mention and this script deferred or included after a gap question]
 
 ## ERD
 ```mermaid
@@ -107,3 +121,5 @@ erDiagram
 ````
 
 Every table or collection in the schema script must have a subsection under **Tables**. Do not leave a table documented only in the ERD or the SQL comments.
+
+When the input was a static prototype, the **Prototype trace** is required. Every table in the script appears in that trace's table, tied to a screen or a storage key. Omit the section when no prototype was read. Do not add a separate requirements document as a substitute for the trace.

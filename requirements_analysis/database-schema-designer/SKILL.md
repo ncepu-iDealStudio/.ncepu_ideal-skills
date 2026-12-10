@@ -5,11 +5,13 @@ description: >-
   fix an existing schema, choose keys or indexes, plan multi-tenancy, normalize
   or denormalize, or asks how to store something. Also use when they want
   CREATE TABLE statements or a schema design document for PostgreSQL, MySQL,
-  SQLite, or MongoDB. This repo does not move data between database providers.
+  SQLite, or MongoDB, or when they point at static prototype pages, HTML
+  mockups, screen designs, or interaction scripts and want the schema designed
+  from those screens. This repo does not move data between database providers.
 ---
 # Database Schema Designer
 
-Design a schema that enforces the data's rules in the database and makes the app's real queries fast. A vague request is refined with a few numbered product decisions; a detailed specification is read first and only its gaps are confirmed. The interview stays inside a short round cap. The required outputs are standalone, engine-correct schema script(s) and a Markdown design document that explains each table's purpose and relationships.
+Design a schema that enforces the data's rules in the database and makes the app's real queries fast. A vague request is refined with a few numbered product decisions; a detailed specification is read first and only its gaps are confirmed. A directory of static prototype pages is also read first — the screens, the shared interaction scripts, and the notes beside them — and only gaps that would add or remove a table are confirmed. Follow [references/prototype.md](references/prototype.md) for that reading. The interview stays inside a short round cap. The required outputs are standalone, engine-correct schema script(s) and a Markdown design document that explains each table's purpose and relationships.
 
 PostgreSQL and MySQL are first-class. Follow [references/postgres.md](references/postgres.md) or [references/mysql.md](references/mysql.md) for the chosen engine. If the user needs both, emit two scripts, each idiomatic to its engine, and document the differences. Do not write one lowest-common-denominator script. For SQLite or MongoDB, use [references/other-engines.md](references/other-engines.md).
 
@@ -19,6 +21,7 @@ Before modeling, classify the input and ask only the product decisions that woul
 
 - A short request ("帮我设计一个技能交换 app 的后台数据库") is a **brief**. Do not ask the user to pick an interview depth. Ask one numbered product decision per round, in their language. Default cap: 4 rounds. Options describe this product, and the last option is "其他，我补充".
 - A detailed requirements specification is a **spec**. Read it first. Ask only where it is silent or contradictory and the answer would add or remove a table or relationship. Default cap: 2 rounds. If nothing at that level is open, ask nothing and start designing.
+- A path to static pages, HTML mockups, or interaction scripts is a **prototype**. Read it with [references/prototype.md](references/prototype.md) before asking anything. Shared scripts and notes outrank on-screen labels. Treat what they decide as already decided. Ask only where the answer would add or remove a table or relationship. Default cap: 2 rounds. If nothing at that level is open, ask nothing and start designing. Do not ask the user to summarize the prototype.
 - If they say to design now, treat the cap as `0`, write assumptions, and deliver. "shallow" / "medium" / "deep" apply only when the user names them.
 - Questions stay in product language. Do not ask the user to choose key types, indexes, or normal forms.
 - Engine is a first-class question: PostgreSQL, MySQL, or both. Infer it from the repo when possible. Default to PostgreSQL only when it is still unknown after the cap, and say so in Assumptions. If the next step is a backend scaffold in this repo (`sql-to-fastapi`, `sql-to-flask`, `sql-to-gin`, `sql-to-springboot`), choose MySQL instead and say so: those skills expect MySQL `CREATE TABLE`.
@@ -26,7 +29,7 @@ Before modeling, classify the input and ask only the product decisions that woul
 
 ## Workflow
 
-1. **Collect requirements** under the interview rules above. Pull from the conversation, attachments, and codebase first, and treat those as already decided. Ask product decisions before engine, volume, or ORM. Engine and version, when still unknown after the interview: PostgreSQL (default 18 only when the version is unknown and the target is not Supabase), MySQL (default 8.4 LTS, InnoDB), or both. Check `docker-compose.yml`, ORM config, the Supabase project's Postgres version, or a MySQL connection string before assuming.
+1. **Collect requirements** under the interview rules above. Pull from the conversation, attachments, codebase, and — when the user points at one — the static prototype first, and treat those as already decided. For a prototype, finish the reading order in [references/prototype.md](references/prototype.md) before any question: notes, then shared behavior scripts, then current pages, then seed data. Skip `legacy/` and `archive/` unless the user names them. Do not open sibling clients outside the path they gave. Ask product decisions before engine, volume, or ORM. Engine and version, when still unknown after the interview: PostgreSQL (default 18 only when the version is unknown and the target is not Supabase), MySQL (default 8.4 LTS, InnoDB), or both. Check `docker-compose.yml`, ORM config, the Supabase project's Postgres version, or a MySQL connection string before assuming.
 
 2. **Choose the deliverable shape before modeling.**
    - No existing schema: a full executable script plus `database-design.md`.
@@ -53,7 +56,7 @@ Before modeling, classify the input and ask only the product decisions that woul
    - New schema, one engine: `schema.sql` (or `schema.js` for MongoDB)
    - New schema, both PostgreSQL and MySQL: `schema.postgres.sql` and `schema.mysql.sql`
    - Existing schema: up/down migration files per engine, plus the difference list inside `database-design.md`. A full script only for an explicit rebuild.
-   - `database-design.md`: assumptions, ERD, relationship overview, a subsection for every table covering purpose, columns, keys, relationships, and indexes, and an **Engine differences** section when targeting both
+   - `database-design.md`: assumptions, ERD, relationship overview, a subsection for every table covering purpose, columns, keys, relationships, and indexes, an **Engine differences** section when targeting both, and a **Prototype trace** when the input was a static prototype (files read, files skipped, each table tied to a screen or storage key, rules taken from interaction)
    - **Comments are part of the deliverable.** Every table **and every column** carries an engine-native comment: MySQL `COMMENT '...'` on each column plus `COMMENT='...'` on the table; PostgreSQL `COMMENT ON TABLE` / `COMMENT ON COLUMN` after the DDL. Write them in the user's language, describe the business meaning of the field (what it stores, its unit, its allowed values), not a restatement of the type. Keep them consistent with the `Meaning` column in `database-design.md`.
    Write the document's prose in the user's language. If they also use a migration tool or ORM, add those files as supplements; they do not replace the required outputs.
 
@@ -78,6 +81,7 @@ Before modeling, classify the input and ask only the product decisions that woul
 - Migrations that touch large existing tables avoid long locks (PostgreSQL: [migration safety in postgres.md](references/postgres.md); MySQL: [migration safety in mysql.md](references/mysql.md)).
 - Rollback scripts, when present, are real inverses, and destructive rollbacks (dropping a column with data) are called out.
 - Assumptions that filled in for skipped interview questions are listed in the design document.
+- When the input was a static prototype, `database-design.md` has a Prototype trace: files read, files skipped (`legacy/`, `archive/`, unread sibling clients), every table tied to a screen or a storage key, and rules taken from interaction rather than from headings. A schema with one table per HTML file is a defect. Seed lists are not `CHECK IN (...)` enums when the notes say an administrator maintains them. A balance field is not the only money record when the script also appends a ledger.
 
 ## Worked example
 
@@ -94,7 +98,7 @@ The full DDL for this example, in both engines, is in [references/schema-templat
 ## Failure modes
 
 - Designing tables before knowing the queries, then indexing every column "just in case". Each index slows every write.
-- Letting the interview run on after the cap, or blocking the deliverables because a nice-to-have question was skipped. Opening with "choose shallow, medium, or deep". Asking about primary keys, indexes, or normal forms before the product decisions. Sending several unrelated decisions in one message. Re-asking a point the specification already answered.
+- Letting the interview run on after the cap, or blocking the deliverables because a nice-to-have question was skipped. Opening with "choose shallow, medium, or deep". Asking about primary keys, indexes, or normal forms before the product decisions. Sending several unrelated decisions in one message. Re-asking a point the specification or the prototype already answered. Holding a prototype design until the user approves a separate requirements document.
 - Delivering only an ERD, only a chat explanation, or a design document that buries DDL inside it without a standalone script. Replacing an existing migration history with a greenfield `schema.sql`.
 - Emitting `uuidv7()` or other PostgreSQL 18 syntax because the target is Supabase, without reading the project's major version. Using `auth.uid()` on a database that is not Supabase.
 - Treating a MySQL generated column as a partial index while the application still filters on `status <> 2 ORDER BY due_at`.
@@ -105,6 +109,7 @@ The full DDL for this example, in both engines, is in [references/schema-templat
 - Emitting `REFERENCES` / `FOREIGN KEY` after the user asked for reference columns without FK constraints, or leaving a reference column unindexed because an FK would have created that index for you.
 - Polymorphic foreign keys (`commentable_type` + `commentable_id`) that the database cannot enforce. Prefer separate nullable reference columns with a `CHECK` that exactly one is set, or separate tables.
 - Storing structured, queried fields inside `jsonb` or MySQL `JSON`. JSON is for sparse or truly variable attributes; anything you filter, join, or constrain on deserves a column.
+- Reading a prototype as labels only: skipping the shared script, so idempotent charges and the ledger never become keys or tables. Treating each HTML file as a table. Copying seed values into a closed `CHECK` after the notes said the list is administered. Designing from `legacy/` or from a sibling client the user did not name. Inventing admin tables the prototype left out, without a gap question or an assumption that defers them.
 
 ## Attribution
 
