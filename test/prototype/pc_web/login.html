@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 / 注册 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title" style="text-align:center">账号登录 / 注册</div>
+  <div class="page-sub" style="text-align:center">登录后可下载书库图书、上传加工、充值积分。原型账号存于浏览器本地，密码为演示用明文。</div>
+
+  <div class="form-card">
+    <!-- 已登录状态 -->
+    <div class="card" id="loggedCard" hidden>
+      <h2>已登录</h2>
+      <div id="loggedInfo"></div>
+      <div class="stack" style="margin-top:16px">
+        <a class="btn btn-primary btn-block" style="margin-top:0;text-align:center" href="account.html">进入个人中心</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:0;text-align:center" href="index.html">返回双语书库</a>
+        <button class="btn btn-ghost btn-block" style="margin-top:0" onclick="doLogout()">退出登录</button>
+      </div>
+    </div>
+
+    <!-- 未登录状态 -->
+    <div class="card" id="authCard">
+      <div class="tabs">
+        <button id="tabLogin" class="on" onclick="authMode('login')">账号登录</button>
+        <button id="tabReg" onclick="authMode('register')">注册新账号</button>
+      </div>
+
+      <div id="panelLogin">
+        <label class="fl">用户名</label>
+        <input class="fi" id="loginUser" placeholder="3–20 位字母、数字或下划线" autocomplete="username">
+        <label class="fl">密码</label>
+        <input class="fi" id="loginPwd" type="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+
+      <div id="panelReg" hidden>
+        <label class="fl">用户名</label>
+        <input class="fi" id="regUser" placeholder="3–20 位字母、数字或下划线" autocomplete="username">
+        <label class="fl">昵称（可选）</label>
+        <input class="fi" id="regNick" placeholder="用于个人中心展示">
+        <label class="fl">密码</label>
+        <input class="fi" id="regPwd" type="password" placeholder="6–20 位" autocomplete="new-password">
+        <label class="fl">确认密码</label>
+        <input class="fi" id="regPwd2" type="password" placeholder="再次输入密码" autocomplete="new-password">
+        <div class="muted" style="margin-top:12px">🎁 注册成功一次性赠送 <strong>10 积分</strong>（giftedUserIds 保证幂等，清缓存重复注册不会重复领分）。</div>
+      </div>
+
+      <div class="agree"><input type="checkbox" id="agree" onchange="syncSubmit()"> 我已阅读并同意《用户协议》与《隐私政策》（原型演示）</div>
+      <div class="err" id="err" hidden></div>
+      <button class="btn btn-primary btn-block" id="submitBtn" onclick="submitAuth()" disabled>登录</button>
+      <button class="btn btn-ghost btn-block" onclick="loginWechat()">微信快捷登录（原型模拟，首次自动注册）</button>
+      <button class="btn btn-ghost btn-block" onclick="enterGuest()">先以游客身份浏览</button>
+      <div class="link-row"><span>计费：10 积分 / 本（加工）· 5 积分 / 本（书库下载）</span><a href="index.html">返回书库</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+var mode = 'login';
+
+function val(id) { return document.getElementById(id).value; }
+function setErr(m) {
+  var e = document.getElementById('err'); e.textContent = m; e.hidden = !m;
+}
+function syncSubmit() { document.getElementById('submitBtn').disabled = !document.getElementById('agree').checked; }
+
+function authMode(m) {
+  mode = m;
+  var isLogin = m === 'login';
+  document.getElementById('tabLogin').classList.toggle('on', isLogin);
+  document.getElementById('tabReg').classList.toggle('on', !isLogin);
+  document.getElementById('panelLogin').hidden = !isLogin;
+  document.getElementById('panelReg').hidden = isLogin;
+  document.getElementById('submitBtn').textContent = isLogin ? '登录' : '注册并登录';
+  setErr('');
+}
+
+function submitAuth() {
+  if (!document.getElementById('agree').checked) { setErr('请先勾选用户协议与隐私政策'); return; }
+  var r = mode === 'register'
+    ? PCDB.register({ username: val('regUser'), password: val('regPwd'),
+        confirm: val('regPwd2'), nickName: val('regNick') })
+    : PCDB.loginWithPassword(val('loginUser'), val('loginPwd'));
+  if (!r.ok) { setErr(r.msg); return; }
+  PCB.toast(r.isNewUser ? '注册成功，已赠送 ' + RULES.newUserGift + ' 积分' : '登录成功');
+  setTimeout(function () { location.href = PCB.redirectTarget(); }, 400);
+}
+function loginWechat() {
+  if (!document.getElementById('agree').checked) { setErr('请先勾选用户协议与隐私政策'); return; }
+  var r = PCDB.loginWithWechat({ openId: WECHAT_MOCK_OPENID, nickName: '微信用户' });
+  PCB.toast(r.isNewUser ? '首次扫码登录已自动注册，赠送 ' + RULES.newUserGift + ' 积分' : '登录成功');
+  setTimeout(function () { location.href = PCB.redirectTarget(); }, 400);
+}
+function enterGuest() {
+  PCDB.enterGuest();
+  PCB.toast('已进入游客模式，仅可浏览');
+  setTimeout(function () { location.href = 'index.html'; }, 400);
+}
+function doLogout() {
+  PCDB.logout(); PCB.refreshHeader(); initView(); PCB.toast('已退出登录，积分与历史保留');
+}
+
+function initView() {
+  var logged = PCDB.isLoggedIn();
+  document.getElementById('loggedCard').hidden = !logged;
+  document.getElementById('authCard').hidden = logged;
+  if (logged) {
+    var i = PCDB.getUserInfo() || {};
+    document.getElementById('loggedInfo').innerHTML =
+      '<div class="kv"><span>账号</span><span>' + esc(PCDB.getAccountLabel()) + '</span></div>' +
+      '<div class="kv"><span>昵称</span><span>' + esc(i.nickName || i.username || '—') + '</span></div>' +
+      '<div class="kv"><span>积分余额</span><span>' + PCDB.getCredits() + ' 积分</span></div>' +
+      '<div class="kv"><span>登录来源</span><span>' + (i.source === 'wechat' ? '微信快捷登录' : '账号密码') + '</span></div>';
+  }
+}
+
+PCB.init('');
+initView();
+</script>
+</body>
+</html>

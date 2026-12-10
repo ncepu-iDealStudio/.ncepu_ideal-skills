@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="profile">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 我的 ==================== -->
+        <div id="page-profile" class="page active content-area no-scrollbar bg-gray-50">
+            <div class="mx-4 mt-3 rounded-3xl bg-purple-gradient p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-28 h-28 bg-white-20 rounded-full blur-2xl"></div>
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-white-20 flex items-center justify-center border" style="border-color:rgba(255,255,255,0.3);">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-lg font-bold">点击登录 / 注册</div>
+                        <div class="text-xs text-purple-light mt-1">未登录 · 游客仅可浏览 · v2.3</div>
+                    </div>
+                    <button onclick="showPage('register')" class="px-3 py-1.5 bg-white-20 rounded-full text-xs font-bold border" style="border-color:rgba(255,255,255,0.3);cursor:pointer;">注册 ></button>
+                </div>
+            </div>
+
+            <!-- 钱包卡片 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-5 shadow-sm border">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="text-xs text-gray-500">积分余额</div>
+                        <div class="text-3xl font-black text-gray-900 mt-1">10<span class="text-base font-medium text-gray-500 ml-1">分</span></div>
+                    </div>
+                    <button onclick="showPage('recharge')" class="btn-small shadow-md card-hover" style="background:#7c3aed;color:white;">充值</button>
+                </div>
+                <div class="flex items-center justify-between bg-indigo-50 rounded-xl px-3 py-2_5">
+                    <span class="text-xs text-purple">10 积分 / 本（加工）· 5 积分 / 本（书库下载）</span>
+                    <span class="text-xs font-bold text-purple">明细 ></span>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-gray-900">历史记录</h2>
+                    <span class="text-xs text-gray-400">全部 ></span>
+                </div>
+                <div class="text-center py-6">
+                    <p class="text-sm text-gray-400">暂无翻译记录</p>
+                </div>
+            </div>
+
+            <!-- 个人中心：积分模块（v2.3 与移动端对齐） -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover" onclick="showPage('shelf')">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📚</span>
+                        <span class="text-sm text-gray-900">我的书架</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">💳</span>
+                        <span class="text-sm text-gray-900">充值积分</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📋</span>
+                        <span class="text-sm text-gray-900">积分明细</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">👛</span>
+                        <span class="text-sm text-gray-900">钱包与套餐</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">🚪</span>
+                        <span class="text-sm text-gray-900">退出登录</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+
+            <!-- 其他设置 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📄</span>
+                        <span class="text-sm text-gray-900">帮助文档</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">ℹ️</span>
+                        <span class="text-sm text-gray-900">关于本程序</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">🗑️</span>
+                        <span class="text-sm text-red">清除缓存</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+
+            <div class="text-center mt-6 mb-2">
+                <p class="text-11 text-gray-400">双语图书制作工具 · 整本外文书一键转换为双语对照版本</p>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

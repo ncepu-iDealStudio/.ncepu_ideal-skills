@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>历史记录 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="history">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 历史记录 ==================== -->
+        <div id="page-history" class="page active content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 flex items-center justify-between bg-white">
+                <h1 class="text-lg font-bold text-gray-900">翻译历史</h1>
+                <span class="his-clear" onclick="toast('已清空全部历史记录（演示）')">清空</span>
+            </div>
+
+            <div class="mx-4 mt-3">
+                <div class="his-card" onclick="showPage('preview')">
+                    <div class="his-icon">📄</div>
+                    <div class="his-body">
+                        <div class="flex items-center gap-2">
+                            <span class="his-name truncate">傲慢与偏见.pdf</span>
+                            <span class="his-tag">PDF</span>
+                        </div>
+                        <div class="his-meta">英语 · 2.4 MB · 消耗 10 积分</div>
+                        <div class="his-meta">2026-11-12 20:16</div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="his-btn dl" onclick="event.stopPropagation();toast('已开始下载双语版（演示）')">⬇</div>
+                        <div class="his-btn del" onclick="event.stopPropagation();toast('已删除该记录（演示）')">✕</div>
+                    </div>
+                </div>
+
+                <div class="his-card" onclick="showPage('preview')">
+                    <div class="his-icon">📄</div>
+                    <div class="his-body">
+                        <div class="flex items-center gap-2">
+                            <span class="his-name truncate">新概念英语 第三册.epub</span>
+                            <span class="his-tag">EPUB</span>
+                        </div>
+                        <div class="his-meta">英语 · 2.9 MB · 消耗 10 积分</div>
+                        <div class="his-meta">2026-11-11 09:42</div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="his-btn dl" onclick="event.stopPropagation();toast('已开始下载双语版（演示）')">⬇</div>
+                        <div class="his-btn del" onclick="event.stopPropagation();toast('已删除该记录（演示）')">✕</div>
+                    </div>
+                </div>
+
+                <div class="his-card" onclick="showPage('preview')">
+                    <div class="his-icon">📄</div>
+                    <div class="his-body">
+                        <div class="flex items-center gap-2">
+                            <span class="his-name truncate">人间失格.docx</span>
+                            <span class="his-tag">DOCX</span>
+                        </div>
+                        <div class="his-meta">日语 · 1.2 MB · 消耗 10 积分</div>
+                        <div class="his-meta">2026-11-09 21:05</div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="his-btn dl" onclick="event.stopPropagation();toast('已开始下载双语版（演示）')">⬇</div>
+                        <div class="his-btn del" onclick="event.stopPropagation();toast('已删除该记录（演示）')">✕</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

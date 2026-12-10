@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的书架 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">我的书架</div>
+  <div class="page-sub">已下载的图书会一直保留在这里，重复下载不再扣分（BR-26）。下载记录按账号隔离。</div>
+  <div class="card" id="gate" hidden>
+    <h2>登录后查看书架</h2>
+    <div class="muted" style="margin-bottom:14px">书架与下载账本绑定账号，游客只能浏览书库。</div>
+    <a class="btn btn-primary" id="gateLogin" href="login.html?redirect=shelf.html">去登录 / 注册</a>
+  </div>
+  <div id="shelfBody"></div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+function render() {
+  var logged = PCDB.isLoggedIn(), gate = document.getElementById('gate'), body = document.getElementById('shelfBody');
+  gate.hidden = logged;
+  if (!logged) { body.innerHTML = ''; return; }
+
+  var list = PCDB.getShelf();
+  var summary = '<div class="card"><h2>书架概览</h2>' +
+    '<div class="muted">当前 ' + list.length + ' 本 · 首次下载 ' + RULES.downloadCost +
+    ' 积分 / 本 · 之后免费 · <a href="records.html">查看积分流水</a></div></div>';
+
+  var rows = list.length ? list.map(function (x) {
+    return '<div class="rec"><div><div class="d">' + esc(x.book.title) +
+      ' <span class="muted">' + esc(x.book.titleOriginal) + '</span></div>' +
+      '<div class="book-badges" style="margin-top:4px">' +
+        PCB.levelBadge(x.book.level) + PCB.pairBadge(x.book.pair) + PCB.subjectBadge(x.book.category) + '</div>' +
+      '<div class="m">' + x.rec.time + ' · 首次下载 ' +
+        (x.rec.cost > 0 ? '-' + x.rec.cost + ' 积分' : '免费') + ' · ' + esc(x.rec.refId.slice(-8)) + '</div></div>' +
+      '<div class="toolbar-extra">' +
+        '<button class="btn btn-ghost" onclick="redownload(\'' + x.book.id + '\')">免费再次下载</button> ' +
+        '<a class="btn btn-ghost" href="book.html?id=' + x.book.id + '">详情</a></div></div>';
+  }).join('') :
+    '<div class="empty"><div class="em-ico">📚</div><h3>书架还是空的</h3>' +
+    '<p>去双语书库看看有没有已经加工好的版本，' + RULES.downloadCost + ' 积分 / 本即可下载。</p>' +
+    '<a class="btn btn-primary" href="index.html">去双语书库</a></div>';
+
+  body.innerHTML = summary + '<div class="card">' + rows + '</div>';
+}
+
+function redownload(id) {
+  var r = PCDB.downloadBook(id);
+  if (!r.ok) { PCB.toast(r.msg); return; }
+  PCB.refreshHeader();
+  PCB.toast(r.free ? '已在书架，本次免费，不重复扣分' : '下载成功，扣除 ' + r.cost + ' 积分');
+  render();
+}
+
+PCB.init('shelf');
+render();
+</script>
+</body>
+</html>

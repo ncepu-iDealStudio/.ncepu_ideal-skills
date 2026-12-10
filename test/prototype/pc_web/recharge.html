@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>充值订单 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">充值订单</div>
+  <div class="page-sub">模拟支付：同一订单号重复确认不会重复入账，用于演示订单幂等。</div>
+  <div class="form-card" id="formCard">
+    <div class="card" id="orderCard"></div>
+    <div class="card" id="actionCard">
+      <div class="stack">
+        <button class="btn btn-primary btn-block" style="margin-top:0" id="payBtn" onclick="confirmPay()">确认支付（模拟）</button>
+        <button class="btn btn-ghost btn-block" style="margin-top:0" id="cancelBtn" onclick="cancelOrder()">取消订单</button>
+      </div>
+      <div class="link-row"><a href="wallet.html">← 返回积分中心</a><a href="records.html">查看积分明细 →</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+var orderNo = PCB.qs().no || '';
+var order = null;
+
+function findOrder() {
+  var l = PCDB.getOrders();
+  for (var i = 0; i < l.length; i++) if (l[i].orderNo === orderNo) return l[i];
+  return null;
+}
+function pkgLabel(p) {
+  var x = RULES.packages.filter(function (v) { return v.id === p; })[0];
+  return x ? x.label : p;
+}
+
+function render() {
+  var card = document.getElementById('orderCard'), act = document.getElementById('actionCard');
+  if (!orderNo || !order) {
+    card.innerHTML = '<h2>未找到订单</h2><div class="muted" style="margin-bottom:14px">' +
+      '请从积分中心选择套餐后再进入本页；订单号会由系统自动生成。</div>' +
+      '<a class="btn btn-ghost" href="wallet.html">去积分中心</a>';
+    act.hidden = true;
+    return;
+  }
+  act.hidden = false;
+  var paid = order.status === 'paid', canceled = order.status === 'canceled';
+  card.innerHTML = '<h2>订单详情</h2>' +
+    '<div class="kv"><span>订单号</span><span style="font-family:monospace;font-size:11px">' + esc(order.orderNo) + '</span></div>' +
+    '<div class="kv"><span>套餐</span><span>' + esc(pkgLabel(order.packageId)) + '</span></div>' +
+    '<div class="kv"><span>应付金额</span><span>¥ ' + order.price + '</span></div>' +
+    '<div class="kv"><span>到账积分</span><span>' + order.credits + ' 积分</span></div>' +
+    '<div class="kv"><span>订单状态</span><span>' +
+      (paid ? 'paid（已支付）' : canceled ? 'canceled（已取消）' : 'created（待支付）') + '</span></div>' +
+    '<div class="kv"><span>创建时间</span><span>' + esc(order.createdAt) + '</span></div>' +
+    (paid ? '<div class="kv"><span>支付时间</span><span>' + esc(order.paidAt) + '</span></div>' : '');
+  document.getElementById('payBtn').textContent = paid ? '再次确认支付（验证幂等）' : '确认支付（模拟）';
+  document.getElementById('payBtn').disabled = canceled;
+  document.getElementById('cancelBtn').disabled = paid || canceled;
+}
+
+function confirmPay() {
+  if (!order) return;
+  if (!PCB.requireSession('确认支付')) return;
+  var r = PCDB.payOrder(order.orderNo);
+  if (!r.ok) { PCB.toast(r.msg); return; }
+  order = findOrder();
+  PCB.refreshHeader(); render();
+  PCB.toast(r.already ? '该订单已支付，积分不重复入账' : '支付成功，到账 ' + r.credits + ' 积分');
+}
+function cancelOrder() {
+  if (!order) return;
+  var ok = PCDB.cancelOrder(order.orderNo);
+  PCB.toast(ok ? '订单已取消' : '订单已支付或不存在，无法取消');
+  setTimeout(function () { location.href = 'wallet.html'; }, 500);
+}
+
+PCB.init('wallet');
+if (PCDB.isLoggedIn()) {
+  order = findOrder();
+  render();
+} else {
+  document.getElementById('orderCard').innerHTML = '<h2>请先登录</h2>' +
+    '<div class="muted" style="margin-bottom:14px">订单与积分绑定账号，正在跳转到登录页，登录后会自动回到本订单。</div>' +
+    '<a class="btn btn-primary" href="' +
+      PCB.href('login.html', { redirect: 'recharge.html' + location.search }) +
+      '">去登录 / 注册</a>';
+  document.getElementById('actionCard').hidden = true;
+  PCB.requireSession('查看充值订单');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>结果预览 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="preview">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 结果预览 ==================== -->
+        <div id="page-preview" class="page active content-area no-scrollbar bg-gray-50 has-bottom-action">
+            <div class="pv-head">
+                <div class="flex items-center justify-between">
+                    <span class="pv-title">傲慢与偏见.pdf</span>
+                    <span class="his-tag">PDF</span>
+                </div>
+                <div class="pv-meta">英语 · 2.4 MB · 消耗 10 积分</div>
+                <div class="pv-meta">2026-11-12 20:16 · 双语逐段对照</div>
+            </div>
+
+            <div class="pv-body">
+                <div class="pv-line">
+                    <div class="pv-src">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</div>
+                    <div class="pv-tgt">凡是有钱的单身汉，总想娶位太太，这已经成了一条举世公认的真理。</div>
+                </div>
+                <div class="pv-line">
+                    <div class="pv-src">However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families.</div>
+                    <div class="pv-tgt">这样的单身汉，每逢新搬到一个地方，四邻八舍虽然完全不了解他的性情如何、见解如何，可是，既然这样的一条真理早已在人们心目中根深蒂固。</div>
+                </div>
+                <div class="pv-line">
+                    <div class="pv-src">I have been meditating on the very great pleasure which a pair of fine eyes in the face of a pretty woman can bestow.</div>
+                    <div class="pv-tgt">我一直在想，一张漂亮脸蛋上的一双美眼，能给人带来多大的快乐。</div>
+                </div>
+                <div class="pv-line">
+                    <div class="pv-src">There is a stubbornness about me that never can bear to be frightened at the will of others.</div>
+                    <div class="pv-tgt">我生性固执，绝不肯因为别人的意愿而畏惧退缩。</div>
+                </div>
+                <div class="text-center mt-2 mb-4">
+                    <p class="text-11 text-gray-400">…… 以下省略（原型仅展示前 4 段）……</p>
+                </div>
+            </div>
+
+            <div class="bottom-action">
+                <div class="pv-actions">
+                    <button class="pv-ghost" onclick="toast('全文已复制到剪贴板（演示）')">复制全文</button>
+                    <button class="btn-primary" style="flex:1;" onclick="toast('已调用系统应用打开（演示）')">用系统打开</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>积分钱包 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="wallet">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 积分钱包 ==================== -->
+        <div id="page-wallet" class="page active content-area no-scrollbar bg-gray-50">
+            <div class="wal-nav">积分钱包</div>
+
+            <div class="wal-balance">
+                <div class="lb">当前积分余额</div>
+                <div class="ln">10<span class="lu">分</span></div>
+                <div class="ls">加工 10 积分 / 本 · 下载 5 积分 / 本 · 注册送 10 积分</div>
+                <button class="wal-btn" onclick="showPage('records')">积分明细</button>
+            </div>
+
+            <div class="wal-sec">
+                <div class="wal-sec-title"><span class="bar"></span>积分规则</div>
+                <div class="wal-rules">
+                    <div class="wal-rule"><span>加工消耗</span><span class="v">10 积分 / 本（加工）</span></div>
+                    <div class="wal-rule"><span>书库下载</span><span class="v hl">5 积分 / 本（书库下载）</span></div>
+                    <div class="wal-rule"><span>注册赠送</span><span class="v hl">10 积分（每人一次）</span></div>
+                </div>
+            </div>
+
+            <div class="wal-sec">
+                <div class="wal-sec-title"><span class="bar"></span>充值套餐<span class="wal-inline" onclick="showPage('recharge')">立即充值</span></div>
+                <div class="wal-pkgs">
+                    <div class="wal-pkg" onclick="selectPkg(this)">
+                        <div class="num">10<span>积分</span></div>
+                        <div class="price">¥1</div>
+                    </div>
+                    <div class="wal-pkg on" onclick="selectPkg(this)">
+                        <div class="badge">超值</div>
+                        <div class="num">150<span>积分</span></div>
+                        <div class="price">¥10</div>
+                        <div class="bonus">含 50 积分赠送</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

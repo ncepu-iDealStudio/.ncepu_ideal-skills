@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>登录 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="login">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 登录 ==================== -->
+        <div id="page-login" class="page active content-area no-scrollbar lp-page">
+            <div class="lp-brand">
+                <div class="lp-brand-icon">📚</div>
+                <div class="lp-brand-name">双语图书制作工具</div>
+                <div class="lp-brand-desc">外语图书一键翻译，轻松阅读世界</div>
+            </div>
+
+            <div class="lp-tabs">
+                <div class="lp-tab on" onclick="switchLoginMode(this,'wechat')">微信快捷登录</div>
+                <div class="lp-tab" onclick="switchLoginMode(this,'password')">账号密码登录</div>
+            </div>
+
+            <div class="lp-panel" id="lp-wechat">
+                <div class="lp-avatar">👤</div>
+                <div class="lp-avatar-tip">点击设置头像</div>
+                <input class="lp-nick" placeholder="请输入昵称（可选）" maxlength="16">
+                <div class="lp-hint">首次使用微信登录将自动注册账号，并赠送 10 积分。</div>
+            </div>
+
+            <div class="lp-panel" id="lp-password" style="display:none;">
+                <div class="lp-field">
+                    <div class="lp-label">用户名</div>
+                    <input class="lp-input" placeholder="3–20 位字母、数字或下划线">
+                </div>
+                <div class="lp-field">
+                    <div class="lp-label">密码</div>
+                    <input class="lp-input" type="password" placeholder="6–20 位密码">
+                </div>
+                <div class="lp-hint">还没有账号？请在下方「立即注册」创建。</div>
+            </div>
+
+            <div class="lp-agree" onclick="toggleAgree()">
+                <div class="lp-agree-circle on" id="lp-agree-circle">✓</div>
+                <span class="lp-agree-text">我已阅读并同意</span>
+                <span class="lp-agree-link">《隐私政策》</span>
+            </div>
+
+            <button class="lp-login-btn" id="lp-login-btn" onclick="doLogin()">微信一键登录</button>
+
+            <div class="lp-link-row">
+                <span>还没有账号？</span>
+                <span class="lp-link" onclick="showPage('register')">立即注册</span>
+            </div>
+            <div class="lp-skip" onclick="showPage('translate')">暂不登录，先看看（游客）</div>
+            <div class="lp-footer">
+                <div>登录后可使用全部功能</div>
+                <div>注册即送 10 积分 · 加工 10 积分 / 本 · 下载 5 积分 / 本</div>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

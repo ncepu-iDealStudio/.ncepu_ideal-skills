@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>积分明细 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">积分明细</div>
+  <div class="page-sub">每笔扣分都带业务流水号：加工为 TASK_ 前缀、书库下载为 DL_ 前缀、充值为订单号。</div>
+
+  <div class="grid2" style="margin-bottom:18px">
+    <div class="card" style="margin:0"><div class="muted">累计获取</div><div style="font-size:26px;font-weight:800;color:var(--success)" id="sumGain">0</div></div>
+    <div class="card" style="margin:0"><div class="muted">累计消耗</div><div style="font-size:26px;font-weight:800;color:var(--danger)" id="sumCost">0</div></div>
+  </div>
+
+  <div class="card">
+    <h2>流水记录</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+var filter = PCB.qs().filter || 'all';
+
+function navFilter(f) { location.href = PCB.href('records.html', { filter: f }); }
+
+function render() {
+  var all = PCDB.getRecords();
+  var list = all.filter(function (r) {
+    if (filter === 'all') return true;
+    if (filter === 'gain') return r.type === 'gift' || r.type === 'recharge';
+    return r.type === 'consume' || r.type === 'refund';
+  });
+  var gain = 0, cost = 0;
+  all.forEach(function (r) { if (r.change > 0) gain += r.change; else cost += -r.change; });
+  document.getElementById('sumGain').textContent = '+' + gain;
+  document.getElementById('sumCost').textContent = '-' + cost;
+
+  document.getElementById('tabs').innerHTML = [['all', '全部'], ['gain', '获取'], ['consume', '消耗']]
+    .map(function (t) {
+      return '<button class="' + (filter === t[0] ? 'on' : '') +
+        '" onclick="navFilter(\'' + t[0] + '\')">' + t[1] + '</button>';
+    }).join('');
+
+  document.getElementById('rows').innerHTML = list.length
+    ? list.map(function (r) { return PCB.recordRow(r); }).join('')
+    : '<div class="muted" style="padding:24px;text-align:center">暂无积分流水</div>';
+}
+
+PCB.init('wallet');
+render();
+</script>
+</body>
+</html>

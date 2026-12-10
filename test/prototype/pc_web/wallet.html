@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>积分中心 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">积分中心</div>
+  <div class="page-sub">充值套餐、余额与积分流水。全部为本地 Mock，生产须服务端权威余额与真实支付回调。</div>
+
+  <div class="balance">
+    <div style="font-size:12px;opacity:.9">当前积分余额</div>
+    <div class="num" id="balNum">—</div>
+    <div style="font-size:11px;opacity:.9">10 积分 / 本（加工）· 5 积分 / 本（书库下载）· 注册赠送 10 积分（每人一次）</div>
+  </div>
+
+  <div class="card">
+    <h2>充值套餐</h2>
+    <div class="pkg-grid" id="pkgGrid"></div>
+    <div class="muted" style="margin-top:14px">充值需先登录；每笔订单生成订单号，支付成功仅入账一次（幂等）。原型为模拟支付。</div>
+  </div>
+
+  <div class="card">
+    <h2>最近积分明细 <a href="records.html" style="font-size:12px;font-weight:400">查看全部 →</a></h2>
+    <div id="recent"></div>
+  </div>
+
+  <div class="card" id="gate" hidden>
+    <div class="muted">尚未登录，登录后才能充值与查看余额。<a href="login.html?redirect=wallet.html">去登录 / 注册 →</a></div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+function render() {
+  var logged = PCDB.isLoggedIn();
+  document.getElementById('balNum').textContent = logged ? PCDB.getCredits() : '—';
+  document.getElementById('gate').hidden = logged;
+  document.getElementById('pkgGrid').innerHTML = RULES.packages.map(function (p) {
+    return '<div class="pkg" onclick="choosePkg(\'' + p.id + '\')">' +
+      '<div class="n">' + p.credits + ' <span style="font-size:12px;font-weight:500;color:var(--text2)">积分</span></div>' +
+      '<div class="p">' + p.label + '</div>' +
+      '<div class="b">' + (p.bonus ? '含 ' + p.bonus + ' 积分赠送' : '无赠送') + '</div></div>';
+  }).join('');
+  var recs = PCDB.getRecords().slice(0, 8);
+  document.getElementById('recent').innerHTML = recs.length
+    ? recs.map(function (r) { return PCB.recordRow(r); }).join('')
+    : '<div class="muted">暂无积分流水</div>';
+}
+
+function choosePkg(id) {
+  if (!PCB.requireSession('创建充值订单')) return;
+  var p = RULES.packages.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  var o = PCDB.createOrder(p);
+  location.href = PCB.href('recharge.html', { no: o.orderNo });
+}
+
+PCB.init('wallet');
+render();
+</script>
+</body>
+</html>

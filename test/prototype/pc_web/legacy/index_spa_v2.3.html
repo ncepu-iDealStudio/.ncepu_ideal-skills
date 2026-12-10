@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双语图书制作工具 · PC 端 Web（v2.3 原型）</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --primary:#6366f1; --primary-dark:#4f46e5; --primary-light:#eef2ff;
+  --purple:#7c3aed; --border:#e5e7eb; --border-light:#f3f4f6;
+  --text:#111827; --text2:#6b7280; --text3:#9ca3af;
+  --bg:#f7f8fc; --card:#fff; --success:#10b981; --success-bg:#ecfdf5;
+  --danger:#ef4444; --warning:#f59e0b; --amber-bg:#fffbeb;
+  --r:10px; --r-lg:16px; --r-xl:22px;
+}
+body{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.6; }
+a{ color:var(--primary); text-decoration:none; }
+button{ font-family:inherit; }
+[hidden]{ display:none !important; }
+
+/* ===== Header ===== */
+.hdr{ position:sticky; top:0; z-index:100; background:#fff; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:28px; padding:0 32px; height:68px; }
+.logo{ display:flex; align-items:center; gap:10px; white-space:nowrap; }
+.logo-mark{ width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--primary),var(--purple)); color:#fff; font-weight:700; font-size:16px; }
+.logo-name{ font-size:16px; font-weight:700; }
+.logo-sub{ font-size:11px; color:var(--text3); margin-left:6px; font-weight:400; }
+.nav{ display:flex; align-items:center; gap:4px; flex:1; }
+.nav a{ padding:8px 16px; border-radius:10px; color:var(--text2); font-size:14px; cursor:pointer; }
+.nav a:hover{ background:var(--primary-light); color:var(--primary); }
+.nav a.on{ background:var(--primary-light); color:var(--primary); font-weight:700; }
+.hdr-right{ display:flex; align-items:center; gap:12px; }
+.credit-chip{ font-size:12px; color:var(--primary); background:var(--primary-light);
+  border:1px solid #e0e7ff; padding:7px 14px; border-radius:20px; white-space:nowrap; }
+.credit-chip strong{ font-size:14px; }
+.acct-btn{ display:flex; align-items:center; gap:9px; background:#fff; border:1px solid var(--border);
+  border-radius:22px; padding:5px 14px 5px 5px; cursor:pointer; }
+.acct-btn:hover{ border-color:var(--primary); }
+.avatar{ width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--purple));
+  color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+.acct-txt{ display:flex; flex-direction:column; line-height:1.25; text-align:left; }
+.acct-txt strong{ font-size:13px; } .acct-txt small{ font-size:11px; color:var(--text3); }
+
+/* ===== Layout ===== */
+.wrap{ max-width:1320px; margin:0 auto; padding:26px 32px 60px; }
+.banner{ background:linear-gradient(120deg,#6366f1,#7c3aed 60%,#a855f7); color:#fff;
+  border-radius:var(--r-xl); padding:26px 32px; margin-bottom:24px; position:relative; overflow:hidden; }
+.banner:after{ content:''; position:absolute; right:-60px; top:-80px; width:260px; height:260px;
+  border-radius:50%; background:rgba(255,255,255,.12); }
+.banner h1{ font-size:24px; font-weight:800; margin-bottom:6px; position:relative; }
+.banner p{ font-size:13px; opacity:.92; position:relative; }
+.fee-compare{ display:flex; gap:12px; margin-top:18px; position:relative; flex-wrap:wrap; }
+.fee-card{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3);
+  border-radius:12px; padding:11px 18px; min-width:210px; }
+.fee-card strong{ font-size:20px; display:block; }
+.fee-card span{ font-size:11px; opacity:.9; }
+.fee-card.hot{ background:#fff; color:var(--primary-dark); border-color:#fff; }
+.fee-card.hot span{ color:var(--text2); opacity:1; }
+
+.library-layout{ display:grid; grid-template-columns:210px 1fr; gap:22px; }
+.side{ background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); padding:18px; height:fit-content; }
+.side h3{ font-size:13px; font-weight:700; margin-bottom:12px; }
+.cat{ display:block; width:100%; text-align:left; padding:9px 12px; margin-bottom:4px; border:none;
+  background:transparent; border-radius:9px; color:var(--text2); font-size:13px; cursor:pointer; }
+.cat:hover{ background:var(--border-light); }
+.cat.on{ background:var(--primary-light); color:var(--primary); font-weight:700; }
+.side-note{ margin-top:18px; padding-top:16px; border-top:1px solid var(--border-light);
+  font-size:11px; color:var(--text3); line-height:1.8; }
+
+.main-panel{ min-width:0; }
+.toolbar{ display:flex; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+.search{ flex:1; min-width:260px; position:relative; }
+.search input{ width:100%; padding:12px 16px 12px 42px; border:1px solid var(--border);
+  border-radius:12px; font-size:14px; outline:none; background:#fff; }
+.search input:focus{ border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-light); }
+.search .ico{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:16px; }
+select.sel{ padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:#fff;
+  font-size:13px; outline:none; cursor:pointer; }
+.result-meta{ font-size:12px; color:var(--text3); margin-bottom:14px; }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(216px,1fr)); gap:16px; }
+.book{ background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden;
+  cursor:pointer; transition:all .2s; }
+.book:hover{ transform:translateY(-3px); box-shadow:0 12px 28px rgba(79,70,229,.13); border-color:#c7d2fe; }
+.cover{ height:132px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:38px; position:relative; }
+.cover .badge{ position:absolute; top:10px; left:10px; font-size:10px; background:rgba(255,255,255,.9);
+  color:var(--text2); padding:3px 8px; border-radius:20px; }
+.cover .price{ position:absolute; bottom:10px; right:10px; font-size:11px; font-weight:800;
+  background:var(--primary); color:#fff; padding:4px 10px; border-radius:20px; }
+.book-body{ padding:14px; }
+.book-title{ font-size:14px; font-weight:700; line-height:1.4; margin-bottom:3px; }
+.book-orig{ font-size:11px; color:var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.book-author{ font-size:11px; color:var(--text2); margin:8px 0 10px; }
+.book-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--text3);
+  border-top:1px solid var(--border-light); padding-top:9px; }
+.empty{ text-align:center; padding:60px 20px; background:#fff; border:1px dashed var(--border);
+  border-radius:var(--r-lg); }
+.empty .em-ico{ font-size:44px; opacity:.5; }
+.empty h3{ font-size:16px; margin:10px 0 4px; }
+.empty p{ font-size:12px; color:var(--text3); margin-bottom:18px; }
+
+/* ===== Generic ===== */
+.card{ background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); padding:22px; margin-bottom:18px; }
+.card h2{ font-size:17px; font-weight:700; margin-bottom:14px; }
+.btn{ padding:10px 20px; border-radius:10px; border:none; cursor:pointer; font-size:13px; font-weight:700; }
+.btn-primary{ background:var(--primary); color:#fff; }
+.btn-primary:hover:not(:disabled){ background:var(--primary-dark); }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-ghost{ background:#fff; color:var(--text2); border:1px solid var(--border); }
+.btn-ghost:hover{ border-color:var(--primary); color:var(--primary); }
+.btn-block{ display:block; width:100%; margin-top:10px; }
+.sec-title{ font-size:15px; font-weight:700; margin:22px 0 12px; }
+.muted{ font-size:12px; color:var(--text3); }
+.pill{ display:inline-block; font-size:11px; padding:3px 10px; border-radius:20px;
+  background:var(--primary-light); color:var(--primary); margin-right:6px; }
+.pill.green{ background:var(--success-bg); color:var(--success); }
+
+/* ===== Book detail ===== */
+.detail{ display:grid; grid-template-columns:300px 1fr; gap:24px; }
+.detail-cover{ height:300px; border-radius:var(--r-lg); display:flex; align-items:center;
+  justify-content:center; font-size:96px; }
+.dl-card{ position:sticky; top:90px; background:#fff; border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:20px; }
+.dl-price{ font-size:30px; font-weight:800; color:var(--primary); }
+.dl-price span{ font-size:13px; font-weight:500; color:var(--text2); }
+.sample-row{ border-left:3px solid var(--primary); padding:8px 0 8px 14px; margin-bottom:14px; }
+.sample-row .en{ font-size:13px; color:var(--text); }
+.sample-row .zh{ font-size:13px; color:var(--text2); margin-top:4px; }
+.kv{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border-light); font-size:13px; }
+.kv span:first-child{ color:var(--text2); }
+
+/* ===== Upload ===== */
+.drop{ border:2px dashed #c7d2fe; background:#fafaff; border-radius:var(--r-xl);
+  padding:46px 20px; text-align:center; cursor:pointer; }
+.drop:hover,.drop.over{ border-color:var(--primary); background:var(--primary-light); }
+.drop .ico{ font-size:46px; }
+.drop h3{ font-size:16px; margin:10px 0 4px; }
+.file-row{ display:flex; align-items:center; justify-content:space-between; padding:11px 14px;
+  border:1px solid var(--border); border-radius:10px; margin-top:10px; background:#fff; font-size:13px; }
+.cost-line{ display:flex; justify-content:space-between; align-items:center; padding:16px 0;
+  border-top:1px solid var(--border-light); margin-top:16px; }
+.cost-line strong{ font-size:22px; color:var(--primary); }
+
+/* ===== Wallet / records ===== */
+.balance{ background:linear-gradient(120deg,var(--primary),var(--purple)); color:#fff;
+  border-radius:var(--r-xl); padding:24px 28px; margin-bottom:20px; }
+.balance .num{ font-size:40px; font-weight:800; }
+.pkg-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.pkg{ border:1px solid var(--border); border-radius:var(--r-lg); padding:20px; cursor:pointer; background:#fff; }
+.pkg:hover{ border-color:var(--primary); box-shadow:0 8px 22px rgba(99,102,241,.12); }
+.pkg .n{ font-size:28px; font-weight:800; color:var(--primary); }
+.pkg .p{ font-size:13px; margin-top:6px; }
+.pkg .b{ font-size:11px; color:var(--success); margin-top:5px; }
+.rec{ display:flex; justify-content:space-between; align-items:center; padding:12px 0;
+  border-bottom:1px solid var(--border-light); }
+.rec .d{ font-size:13px; } .rec .m{ font-size:11px; color:var(--text3); }
+.rec .v{ font-size:15px; font-weight:700; } .rec .v.plus{ color:var(--success); }
+
+/* ===== Modal ===== */
+.mask{ position:fixed; inset:0; background:rgba(17,24,39,.4); z-index:999;
+  display:none; align-items:center; justify-content:center; }
+.mask.show{ display:flex; }
+.modal{ background:#fff; border-radius:var(--r-xl); width:480px; max-width:92vw; max-height:88vh;
+  overflow-y:auto; box-shadow:0 24px 70px rgba(0,0,0,.2); }
+.modal.wide{ width:640px; }
+.mh{ display:flex; align-items:center; padding:20px 24px 14px; border-bottom:1px solid var(--border-light); }
+.mh h2{ font-size:16px; flex:1; }
+.mh .x{ border:none; background:none; font-size:18px; color:var(--text3); cursor:pointer; }
+.mb{ padding:20px 24px 24px; }
+.tabs{ display:flex; gap:18px; border-bottom:1px solid var(--border-light); margin-bottom:16px; }
+.tabs button{ padding:8px 2px; border:none; border-bottom:2px solid transparent; background:none;
+  color:var(--text2); font-size:13px; cursor:pointer; }
+.tabs button.on{ color:var(--primary); border-bottom-color:var(--primary); font-weight:700; }
+label.fl{ display:block; font-size:12px; color:var(--text2); margin:12px 0 6px; }
+input.fi{ width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px;
+  font-size:13px; outline:none; }
+input.fi:focus{ border-color:var(--primary); }
+.agree{ display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text2); margin:16px 0 6px; }
+.err{ background:#fef2f2; color:var(--danger); font-size:12px; padding:8px 10px;
+  border-radius:8px; margin-top:10px; }
+.toast{ position:fixed; top:82px; left:50%; transform:translateX(-50%) translateY(-10px);
+  background:rgba(17,24,39,.93); color:#fff; padding:10px 22px; border-radius:22px; font-size:13px;
+  z-index:2000; opacity:0; pointer-events:none; transition:all .25s; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.entry{ text-align:left; padding:12px 14px; border:1px solid var(--border); border-radius:10px;
+  background:#fff; cursor:pointer; display:flex; flex-direction:column; }
+.entry:hover{ border-color:var(--primary); background:var(--primary-light); }
+.entry strong{ font-size:13px; } .entry span{ font-size:11px; color:var(--text3); }
+@media(max-width:960px){
+  .hdr{ padding:0 16px; gap:12px; } .logo-sub{ display:none; }
+  .nav a{ padding:8px 10px; font-size:12px; }
+  .library-layout{ grid-template-columns:1fr; } .detail{ grid-template-columns:1fr; }
+  .wrap{ padding:18px 16px 50px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo"><div class="logo-mark">双</div>
+    <div><span class="logo-name">双语图书制作工具</span><span class="logo-sub">PC Web · v2.3</span></div></div>
+  <nav class="nav" id="nav">
+    <a data-view="library" onclick="go('library')">双语书库</a>
+    <a data-view="upload" onclick="go('upload')">上传加工</a>
+    <a data-view="shelf" onclick="go('shelf')">我的书架</a>
+    <a data-view="wallet" onclick="go('wallet')">积分中心</a>
+  </nav>
+  <div class="hdr-right">
+    <span class="credit-chip">积分 <strong id="hdrCredits">—</strong></span>
+    <button class="acct-btn" onclick="onAccountClick()">
+      <span class="avatar" id="hdrAvatar">?</span>
+      <span class="acct-txt"><strong id="hdrName">未登录</strong><small id="hdrLabel">登录 / 注册后可用</small></span>
+    </button>
+  </div>
+</div>
+
+<div class="wrap" id="view"></div>
+
+<!-- 登录 / 注册 -->
+<div class="mask" id="authModal"><div class="modal">
+  <div class="mh"><h2 id="authTitle">账号登录</h2><button class="x" onclick="closeM('authModal')">✕</button></div>
+  <div class="mb">
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="authModeFn('login')">账号密码登录</button>
+      <button id="tabReg" onclick="authModeFn('register')">注册新账号</button>
+    </div>
+    <div id="panelLogin">
+      <label class="fl">用户名</label><input class="fi" id="loginUser" placeholder="3–20 位字母 / 数字 / 下划线">
+      <label class="fl">密码</label><input class="fi" id="loginPwd" type="password" placeholder="6–20 位">
+      <div class="muted" style="margin-top:10px">还没有账号？<a href="javascript:void(0)" onclick="authModeFn('register')">立即注册</a></div>
+      <button class="btn btn-ghost btn-block" onclick="loginWechat()">模拟微信扫码登录（首次自动注册）</button>
+    </div>
+    <div id="panelReg" hidden>
+      <label class="fl">用户名</label><input class="fi" id="regUser" placeholder="3–20 位字母 / 数字 / 下划线">
+      <label class="fl">昵称（可选）</label><input class="fi" id="regNick" placeholder="默认「新用户」">
+      <label class="fl">密码</label><input class="fi" id="regPwd" type="password" placeholder="6–20 位">
+      <label class="fl">确认密码</label><input class="fi" id="regPwd2" type="password" placeholder="再次输入密码">
+      <div class="muted" style="margin-top:10px">已有账号？<a href="javascript:void(0)" onclick="authModeFn('login')">返回登录</a></div>
+    </div>
+    <label class="agree"><input type="checkbox" id="authAgree" onchange="syncAuthBtn()"> 我已阅读并同意《用户协议》与《隐私政策》</label>
+    <div class="err" id="authErr" hidden></div>
+    <button class="btn btn-primary btn-block" id="authSubmit" onclick="submitAuth()" disabled>登录</button>
+    <button class="btn btn-ghost btn-block" onclick="enterGuest()">先以游客身份浏览</button>
+    <div class="muted" style="margin-top:12px">注册成功一次性赠送 10 积分；游客仅可浏览。加工 10 积分 / 本，书库下载 5 积分 / 本。</div>
+  </div>
+</div></div>
+
+<!-- 个人中心 -->
+<div class="mask" id="acctModal"><div class="modal wide">
+  <div class="mh"><h2>个人中心</h2><button class="x" onclick="closeM('acctModal')">✕</button></div>
+  <div class="mb">
+    <div class="balance"><div style="font-size:12px;opacity:.9" id="acctLabel">未登录</div>
+      <div class="num"><span id="acctCredits">—</span> <span style="font-size:14px">积分</span></div>
+      <div style="font-size:11px;opacity:.9">10 积分 / 本（加工）· 5 积分 / 本（书库下载）· 注册赠送 10 积分（每人一次）</div>
+    </div>
+    <div class="sec-title">功能入口</div>
+    <div class="grid2" id="acctEntries"></div>
+    <div class="sec-title">最近任务</div><div id="acctRecent" class="muted"></div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-ghost" onclick="clearAllData()">清理本地数据</button>
+      <button class="btn btn-ghost" onclick="doLogout()">退出登录</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- 充值订单 -->
+<div class="mask" id="rechargeModal"><div class="modal">
+  <div class="mh"><h2>确认充值订单</h2><button class="x" onclick="closeM('rechargeModal')">✕</button></div>
+  <div class="mb"><div id="orderBox"></div>
+    <button class="btn btn-primary btn-block" id="payBtn" onclick="confirmPay()">确认支付（模拟）</button>
+    <button class="btn btn-ghost btn-block" onclick="go('wallet')">返回积分中心</button>
+    <button class="btn btn-ghost btn-block" onclick="cancelOrder()">取消订单</button>
+    <div class="muted" style="margin-top:12px">重复确认支付只入账一次（AC-20）；生产环境由支付回调发货。</div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   PC 端 Web 原型 v2.3 · 单文件 SPA
+   与 wechat_app/app.js、desktop/index.html 共用同一套口径：
+   10 积分/本（加工）· 5 积分/本（书库下载）· 下载幂等 · 7 天会话
+   全部为原型 Mock，生产须服务端权威余额 / 密码加密 / 支付回调 / 书库接口。
+   ========================================================= */
+var RULES = {
+  processCost: 10, downloadCost: 5, newUserGift: 10,
+  packages: [
+    { id:'p1', price:1, credits:10, bonus:0, label:'1 元 = 10 积分' },
+    { id:'p2', price:10, credits:150, bonus:50, label:'10 元 = 150 积分（含 50 赠送）' }
+  ]
+};
+var AUTH_RULES = { pattern:/^[A-Za-z0-9_]+$/, min:3, max:20, pwdMin:6, pwdMax:20, days:7 };
+var WECHAT_MOCK_OPENID = 'mock_wx_openid_demo';
+var DKEYS = ['credits','local_users','session','isLoggedIn','userInfo','giftedUserIds',
+  'rechargeOrders','creditRecords','history','library_downloads'];
+
+/* =========================================================
+   双语书库 Mock 数据 · 唯一数据源（v2.3）
+   - 各活动端原型将本数组内联一份，字段与取值必须完全一致
+   - 分类枚举：文学小说 / 计算机 / 经济管理 / 历史人文 / 语言学习 / 自然科学
+   - 生产环境由服务端书库接口提供（检索 / 分页 / 版权状态 / 下载地址），见 Q-13
+   ========================================================= */
+var LIBRARY_BOOKS = [
+  {
+    id: 'BK001', title: '傲慢与偏见', titleOriginal: 'Pride and Prejudice', author: 'Jane Austen',
+    category: '文学小说', lang: '英语', year: 1813,
+    summary: '19 世纪英国乡绅社会的婚恋与偏见，逐段中英对照，适合精读。',
+    chapters: ['第一章 尼日斐花园', '第二章 彬格莱先生', '第三章 麦里屯舞会'],
+    sample: [
+      { en: 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.', zh: '凡是有钱的单身汉，总想娶位太太，这已经成了一条举世公认的真理。' },
+      { en: 'I have been meditating on the very great pleasure which a pair of fine eyes in the face of a pretty woman can bestow.', zh: '我一直在想，一张漂亮脸蛋上的一双美眼，能给人带来多大的快乐。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 2.4, downloads: 12840, rating: 4.9, coverBg: '#f7d9cf', coverIcon: '🌹'
+  },
+  {
+    id: 'BK002', title: '了不起的盖茨比', titleOriginal: 'The Great Gatsby', author: 'F. Scott Fitzgerald',
+    category: '文学小说', lang: '英语', year: 1925,
+    summary: '爵士时代与美国梦的破碎，双语对照保留原作修辞节奏。',
+    chapters: ['第一章 东卵与西卵', '第二章 灰烬谷', '第三章 长岛的宴会'],
+    sample: [
+      { en: 'In my younger and more vulnerable years my father gave me some advice.', zh: '在我年轻、更容易受伤的岁月里，父亲给过我一些忠告。' },
+      { en: 'So we beat on, boats against the current, borne back ceaselessly into the past.', zh: '于是我们继续奋力向前，逆水行舟，被不断地推回往昔。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 1.8, downloads: 9630, rating: 4.7, coverBg: '#d7e7f5', coverIcon: '🥂'
+  },
+  {
+    id: 'BK003', title: '计算机程序的构造和解释', titleOriginal: 'Structure and Interpretation of Computer Programs', author: 'Abelson & Sussman',
+    category: '计算机', lang: '英语', year: 1996,
+    summary: 'SICP 经典教材双语版，代码与术语保持原貌，段落级对照。',
+    chapters: ['第 1 章 构造过程抽象', '第 2 章 构造数据抽象', '第 3 章 模块化与对象'],
+    sample: [
+      { en: 'A computational process is indeed much like a sorcerer\'s idea of a spirit.', zh: '计算过程确实很像巫师心目中的精灵。' },
+      { en: 'Programs must be written for people to read, and only incidentally for machines to execute.', zh: '程序首先是写给人读的，只是顺便让机器执行。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 6.7, downloads: 7210, rating: 4.9, coverBg: '#dcd6f7', coverIcon: '💻'
+  },
+  {
+    id: 'BK004', title: '设计模式', titleOriginal: 'Design Patterns', author: 'Erich Gamma 等',
+    category: '计算机', lang: '英语', year: 1994,
+    summary: 'GoF 23 种设计模式双语对照，UML 说明保留英文术语。',
+    chapters: ['第 1 章 引言', '第 2 章 创建型模式', '第 3 章 结构型模式'],
+    sample: [
+      { en: 'Program to an interface, not an implementation.', zh: '针对接口编程，而不是针对实现编程。' },
+      { en: 'Favor object composition over class inheritance.', zh: '优先使用对象组合，而不是类继承。' }
+    ],
+    formats: ['pdf', 'epub'], sizeMB: 8.2, downloads: 6850, rating: 4.8, coverBg: '#d3e9dd', coverIcon: '🧩'
+  },
+  {
+    id: 'BK005', title: '国富论', titleOriginal: 'The Wealth of Nations', author: 'Adam Smith',
+    category: '经济管理', lang: '英语', year: 1776,
+    summary: '古典经济学奠基作，长段落按语义分块后逐段双语对照。',
+    chapters: ['第一篇 论劳动生产力', '第二篇 论资本', '第三篇 论不同国家的财富增长'],
+    sample: [
+      { en: 'The greatest improvement in the productive powers of labour seems to have been the effects of the division of labour.', zh: '劳动生产力上最大的增进，似乎都是分工的结果。' },
+      { en: 'It is not from the benevolence of the butcher, the brewer, or the baker that we expect our dinner.', zh: '我们的晚餐并非来自屠夫、酿酒师或面包师的仁慈。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 9.6, downloads: 5120, rating: 4.6, coverBg: '#f2e2c4', coverIcon: '📈'
+  },
+  {
+    id: 'BK006', title: '精益创业', titleOriginal: 'The Lean Startup', author: 'Eric Ries',
+    category: '经济管理', lang: '英语', year: 2011,
+    summary: '构建—衡量—学习循环，双语版适合创业课程案例精读。',
+    chapters: ['第 1 章 开端', '第 2 章 定义', '第 3 章 学习'],
+    sample: [
+      { en: 'A startup is a human institution designed to create a new product or service under conditions of extreme uncertainty.', zh: '新创企业是一种在极端不确定条件下开发新产品或服务的人类组织。' },
+      { en: 'The only way to win is to learn faster than anyone else.', zh: '唯一的取胜之道，就是比任何人都学得更快。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 3.1, downloads: 8340, rating: 4.7, coverBg: '#f8d7d7', coverIcon: '🚀'
+  },
+  {
+    id: 'BK007', title: '史记选译', titleOriginal: 'Records of the Grand Historian (Selected)', author: 'Sima Qian',
+    category: '历史人文', lang: '英语', year: 1993,
+    summary: '英译史记名篇回译对照，人名地名采用统一术语表。',
+    chapters: ['项羽本纪', '陈涉世家', '廉颇蔺相如列传'],
+    sample: [
+      { en: 'The world had long been weary of war.', zh: '天下苦战久矣。' },
+      { en: 'A man of great ambition need not concern himself with small matters.', zh: '大行不顾细谨，大礼不辞小让。' }
+    ],
+    formats: ['pdf', 'epub'], sizeMB: 4.5, downloads: 3210, rating: 4.8, coverBg: '#e7dcc8', coverIcon: '🏛️'
+  },
+  {
+    id: 'BK008', title: '全球通史', titleOriginal: 'A Global History', author: 'L. S. Stavrianos',
+    category: '历史人文', lang: '英语', year: 1970,
+    summary: '从史前到 20 世纪的全球视角通史，章节级双语对照。',
+    chapters: ['第一编 史前人类', '第二编 古典文明', '第三编 中世纪文明'],
+    sample: [
+      { en: 'The task is not to see what has never been seen before, but to think what has never been thought about what is seen every day.', zh: '任务不是去看从未见过之物，而是去思考司空见惯之物中从未被想过的一面。' },
+      { en: 'History is the record of human interaction with environment.', zh: '历史是人类与环境相互作用的记录。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 11.3, downloads: 4470, rating: 4.6, coverBg: '#dce6d5', coverIcon: '🌍'
+  },
+  {
+    id: 'BK009', title: '新概念英语 第三册', titleOriginal: 'New Concept English 3', author: 'L. G. Alexander',
+    category: '语言学习', lang: '英语', year: 1967,
+    summary: '经典精读教材，逐句双语对照并标注重点句型。',
+    chapters: ['Lesson 1 A puma at large', 'Lesson 2 Thirteen equals one', 'Lesson 3 An unknown goddess'],
+    sample: [
+      { en: 'Pumas are large, cat-like animals which are found in America.', zh: '美洲狮是一种体形似猫的大动物，产于美洲。' },
+      { en: 'Our vicar is always raising money for one cause or another.', zh: '我们的牧师总是在为各种事情筹款。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 2.9, downloads: 15620, rating: 4.9, coverBg: '#d9e8f7', coverIcon: '📖'
+  },
+  {
+    id: 'BK010', title: '大家的日语 中级', titleOriginal: 'みんなの日本語 中級', author: 'スリーエーネットワーク',
+    category: '语言学习', lang: '日语', year: 2005,
+    summary: '日中对照中级教材，会话与读解文逐段对照。',
+    chapters: ['第 1 課 あいさつ', '第 2 課 仕事の依頼', '第 3 課 新聞記事'],
+    sample: [
+      { en: '日本語の勉強は楽しいですか。', zh: '学习日语开心吗？' },
+      { en: 'この本は読めば読むほどおもしろくなります。', zh: '这本书越读越有意思。' }
+    ],
+    formats: ['pdf', 'epub'], sizeMB: 5.1, downloads: 5890, rating: 4.7, coverBg: '#f7dfe7', coverIcon: '🗾'
+  },
+  {
+    id: 'BK011', title: '时间简史', titleOriginal: 'A Brief History of Time', author: 'Stephen Hawking',
+    category: '自然科学', lang: '英语', year: 1988,
+    summary: '宇宙起源与黑洞科普经典，专业术语经术语表统一。',
+    chapters: ['第 1 章 我们的宇宙图像', '第 2 章 空间和时间', '第 3 章 膨胀的宇宙'],
+    sample: [
+      { en: 'The universe is not a fixed thing but an evolving process.', zh: '宇宙并非静止之物，而是一个不断演化的过程。' },
+      { en: 'A well-known scientist once gave a public lecture on astronomy.', zh: '一位著名科学家曾做过一次关于天文学的公开演讲。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 4.2, downloads: 11200, rating: 4.8, coverBg: '#d5d9f2', coverIcon: '🌌'
+  },
+  {
+    id: 'BK012', title: '自私的基因', titleOriginal: 'The Selfish Gene', author: 'Richard Dawkins',
+    category: '自然科学', lang: '英语', year: 1976,
+    summary: '基因视角的进化论科普，双语对照保留论证层次。',
+    chapters: ['第 1 章 为什么是基因', '第 2 章 复制因子', '第 3 章 不朽的螺旋圈'],
+    sample: [
+      { en: 'We are survival machines, robot vehicles blindly programmed to preserve the selfish molecules known as genes.', zh: '我们是生存机器，是被盲目编程用来保存那些名为基因的自私分子的机器人载体。' },
+      { en: 'The argument of this book is that we, and all other animals, are machines created by our genes.', zh: '本书的论点是：我们以及所有其他动物，都是由我们的基因所创造的机器。' }
+    ],
+    formats: ['epub', 'pdf'], sizeMB: 3.8, downloads: 6730, rating: 4.8, coverBg: '#dcefe9', coverIcon: '🧬'
+  }
+];
+
+var LIBRARY_CATEGORIES = ['全部', '文学小说', '计算机', '经济管理', '历史人文', '语言学习', '自然科学'];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { LIBRARY_BOOKS: LIBRARY_BOOKS, LIBRARY_CATEGORIES: LIBRARY_CATEGORIES };
+}
+
+
+function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function fmtTime(d){ var p=function(n){return n<10?'0'+n:n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function esc(s){ var d=document.createElement('div'); d.textContent=String(s==null?'':s); return d.innerHTML; }
+
+var PCDB = {
+  /* 余额 */
+  getCredits:function(){ return Number(lsGet('credits',0))||0; },
+  setCredits:function(n){ lsSet('credits',n); return n; },
+  initCredits:function(){ if(localStorage.getItem('credits')===null) this.setCredits(0); },
+  /* 账号 */
+  getUsers:function(){ return lsGet('local_users',[])||[]; },
+  saveUsers:function(l){ lsSet('local_users',l); },
+  getGifted:function(){ return lsGet('giftedUserIds',[])||[]; },
+  isGifted:function(id){ return this.getGifted().indexOf(id)>=0; },
+  markGifted:function(id){ var l=this.getGifted(); if(l.indexOf(id)<0){l.push(id);lsSet('giftedUserIds',l);} },
+  grantGift:function(id){ if(this.isGifted(id)) return false;
+    var a=this.getCredits()+RULES.newUserGift; this.setCredits(a);
+    this.addRecord({type:'gift',change:RULES.newUserGift,balance:a,desc:'新用户注册赠送',
+      time:fmtTime(new Date()),ref_id:id}); this.markGifted(id); return true; },
+  /* 会话 */
+  getSession:function(){ return lsGet('session',null); },
+  setSession:function(s){ lsSet('session',s); },
+  clearSession:function(){ ['session','isLoggedIn','userInfo'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}}); },
+  issueSession:function(u){ var s={token:'mock_'+u.userId+'_'+Date.now(),userId:u.userId,
+      expiresAt:Date.now()+AUTH_RULES.days*24*3600*1000,isGuest:false};
+    this.setSession(s); lsSet('isLoggedIn',true);
+    lsSet('userInfo',{userId:u.userId,username:u.username||'',openId:u.openId||'',
+      nickName:u.nickName,avatarUrl:'',source:u.source||'password',token:s.token}); return s; },
+  validateSession:function(){ var s=this.getSession();
+    if(s&&s.token&&!s.isGuest&&s.expiresAt>Date.now()) return true;
+    if(s&&!(s.isGuest&&s.expiresAt>Date.now())) this.clearSession(); return false; },
+  isGuest:function(){ var s=this.getSession(); return !!(s&&s.isGuest); },
+  isLoggedIn:function(){ return this.validateSession(); },
+  requireSession:function(t){ if(this.validateSession()) return true;
+    toast((t||'该操作')+'需要登录后才能使用'); openAuth('login'); return false; },
+  /* 注册 / 登录 */
+  register:function(o){ o=o||{}; var u=String(o.username||'').trim(),p=String(o.password||''),c=String(o.confirm||'');
+    if(!AUTH_RULES.pattern.test(u)||u.length<AUTH_RULES.min||u.length>AUTH_RULES.max) return {ok:false,msg:'用户名需为 3–20 位字母、数字或下划线'};
+    if(p.length<AUTH_RULES.pwdMin||p.length>AUTH_RULES.pwdMax) return {ok:false,msg:'密码长度需为 6–20 位'};
+    if(p!==c) return {ok:false,msg:'两次输入的密码不一致'};
+    var l=this.getUsers(); if(l.some(function(x){return x.username===u;})) return {ok:false,msg:'该用户名已注册，请直接登录'};
+    var user={userId:'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),username:u,password:p,openId:'',
+      nickName:String(o.nickName||'').trim()||'新用户',createdAt:fmtTime(new Date()),source:'password'};
+    l.push(user); this.saveUsers(l); this.grantGift(user.userId); this.issueSession(user);
+    return {ok:true,user:user,isNewUser:true}; },
+  loginWithPassword:function(n,p){ var l=this.getUsers(),u=null,name=String(n||'').trim();
+    for(var i=0;i<l.length;i++) if(l[i].username===name){u=l[i];break;}
+    if(!u) return {ok:false,msg:'账号不存在，请先注册'};
+    if(u.password!==p) return {ok:false,msg:'密码错误，请重试'};
+    this.issueSession(u); return {ok:true,user:u,isNewUser:false}; },
+  loginWithWechat:function(o){ o=o||{}; var oid=o.openId||WECHAT_MOCK_OPENID,l=this.getUsers(),u=null;
+    for(var i=0;i<l.length;i++) if(l[i].openId===oid){u=l[i];break;}
+    var isNew=false;
+    if(!u){ isNew=true; u={userId:'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+      username:'',password:'',openId:oid,nickName:String(o.nickName||'').trim()||'微信用户',
+      createdAt:fmtTime(new Date()),source:'wechat'}; l.push(u); this.saveUsers(l); this.grantGift(u.userId); }
+    this.issueSession(u); return {ok:true,user:u,isNewUser:isNew}; },
+  enterGuest:function(){ this.clearSession(); this.setSession({token:'',userId:'guest_'+Date.now(),
+    expiresAt:Date.now()+AUTH_RULES.days*24*3600*1000,isGuest:true}); },
+  logout:function(){ this.clearSession(); },
+  getUserInfo:function(){ return lsGet('userInfo',null); },
+  getAccountLabel:function(){ if(this.validateSession()){ var i=this.getUserInfo()||{};
+      return i.source==='wechat'?'微信账号':'账号 '+(i.username||''); }
+    return this.isGuest()?'游客 · 仅可浏览':'未登录'; },
+  /* 积分流水 */
+  addRecord:function(r){ var l=this.getRecords(); l.unshift(r); if(l.length>100)l=l.slice(0,100); lsSet('creditRecords',l); return l; },
+  getRecords:function(){ return lsGet('creditRecords',[])||[]; },
+  consumeCredits:function(amount,refId,desc){ var cur=this.getCredits(); if(cur<amount) return false;
+    var a=cur-amount; this.setCredits(a);
+    this.addRecord({type:'consume',change:-amount,balance:a,desc:desc||'加工消耗',
+      time:fmtTime(new Date()),ref_id:refId||''}); return true; },
+  refundCredits:function(amount,refId){ if(!(amount>0))return false; var a=this.getCredits()+amount;
+    this.setCredits(a); this.addRecord({type:'refund',change:amount,balance:a,desc:'翻译失败退回',
+      time:fmtTime(new Date()),ref_id:refId||''}); return true; },
+  /* 充值订单 */
+  getOrders:function(){ return lsGet('rechargeOrders',[])||[]; },
+  saveOrders:function(l){ lsSet('rechargeOrders',l); },
+  createOrder:function(pkg){ var s=this.getSession(); var o={orderNo:'RO'+Date.now()+Math.random().toString(36).slice(2,7).toUpperCase(),
+    userId:s?s.userId:'',packageId:pkg.id,price:pkg.price,credits:pkg.credits,
+    status:'created',createdAt:fmtTime(new Date()),paidAt:''};
+    var l=this.getOrders(); l.unshift(o); this.saveOrders(l); return o; },
+  payOrder:function(no){ var l=this.getOrders();
+    for(var i=0;i<l.length;i++){ if(l[i].orderNo!==no) continue;
+      if(l[i].status==='paid') return {ok:true,already:true};
+      l[i].status='paid'; l[i].paidAt=fmtTime(new Date()); this.saveOrders(l);
+      var a=this.getCredits()+l[i].credits; this.setCredits(a);
+      this.addRecord({type:'recharge',change:l[i].credits,balance:a,desc:'充值 '+l[i].price+' 元',
+        time:l[i].paidAt,ref_id:no});
+      return {ok:true,already:false,credits:l[i].credits}; }
+    return {ok:false,msg:'订单不存在'}; },
+  cancelOrder:function(no){ var l=this.getOrders();
+    for(var i=0;i<l.length;i++) if(l[i].orderNo===no&&l[i].status==='created'){
+      l[i].status='canceled'; this.saveOrders(l); return true; } return false; },
+  /* 任务历史 */
+  addHistory:function(r){ var l=this.getHistory(); l.unshift(r); if(l.length>50)l=l.slice(0,50); lsSet('history',l); return r; },
+  getHistory:function(){ return lsGet('history',[])||[]; },
+  /* 书库 */
+  searchBooks:function(o){ o=o||{}; var kw=String(o.keyword||'').trim().toLowerCase().replace(/\s+/g,'');
+    var cat=o.category||'全部', sort=o.sort||'hot';
+    var r=LIBRARY_BOOKS.filter(function(b){
+      var hay=(b.title+' '+b.titleOriginal+' '+b.author).toLowerCase().replace(/\s+/g,'');
+      return (!kw||hay.indexOf(kw)>=0)&&(cat==='全部'||b.category===cat);
+    });
+    r.sort(function(a,b){ if(sort==='rating') return b.rating-a.rating;
+      if(sort==='new') return b.year-a.year; return b.downloads-a.downloads; });
+    return r; },
+  getBookById:function(id){ for(var i=0;i<LIBRARY_BOOKS.length;i++) if(LIBRARY_BOOKS[i].id===id) return LIBRARY_BOOKS[i]; return null; },
+  getDownloads:function(){ return lsGet('library_downloads',[])||[]; },
+  saveDownloads:function(l){ lsSet('library_downloads',l); },
+  getShelf:function(){ var self=this; return this.getDownloads().map(function(d){ return {rec:d,book:self.getBookById(d.bookId)}; })
+    .filter(function(x){return !!x.book;}).reverse(); },
+  /** FR-H06 / BR-26：下载扣 5 分，同一 {userId,bookId} 只扣一次 */
+  downloadBook:function(bookId){
+    var b=this.getBookById(bookId); if(!b) return {ok:false,msg:'图书不存在'};
+    if(!this.requireSession('下载双语图书')) return {ok:false,msg:'需要登录'};
+    var s=this.getSession(), uid=s?s.userId:'';
+    var l=this.getDownloads();
+    for(var i=0;i<l.length;i++) if(l[i].userId===uid&&l[i].bookId===bookId)
+      return {ok:true,free:true,cost:0,book:b};
+    if(this.getCredits()<RULES.downloadCost) return {ok:false,msg:'积分不足'};
+    var refId='DL_'+Date.now()+'_'+bookId;
+    this.consumeCredits(RULES.downloadCost,refId,'书库下载：'+b.title);
+    l.unshift({bookId:bookId,userId:uid,cost:RULES.downloadCost,time:fmtTime(new Date()),refId:refId});
+    this.saveDownloads(l);
+    return {ok:true,free:false,cost:RULES.downloadCost,book:b,refId:refId};
+  },
+  clearAll:function(){ var self=this;
+    DKEYS.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}}); self.initCredits(); }
+};
+
+/* ===================== UI ===================== */
+var _toastT=null, _authMode='login', _currentOrder=null, _recFilter='all', _pendingFiles=[];
+var libState={keyword:'',category:'全部',sort:'hot'};
+
+function toast(m){ var e=document.getElementById('toast'); e.textContent=m; e.classList.add('show');
+  clearTimeout(_toastT); _toastT=setTimeout(function(){e.classList.remove('show');},2200); }
+function closeM(id){ document.getElementById(id).classList.remove('show'); }
+function openM(id){ document.getElementById(id).classList.add('show'); }
+function closeAll(){ ['authModal','acctModal','rechargeModal'].forEach(closeM); }
+function refreshHeader(){
+  var logged=PCDB.isLoggedIn(), i=PCDB.getUserInfo()||{};
+  document.getElementById('hdrCredits').textContent=logged?PCDB.getCredits():'—';
+  document.getElementById('hdrAvatar').textContent=logged?(i.nickName||i.username||'U').slice(0,1):'?';
+  document.getElementById('hdrName').textContent=logged?(i.nickName||i.username||'已登录'):'未登录';
+  document.getElementById('hdrLabel').textContent=PCDB.getAccountLabel();
+}
+function onAccountClick(){ if(PCDB.isLoggedIn()) openAccount(); else openAuth('login'); }
+
+/* ---------- 登录 / 注册 ---------- */
+function openAuth(mode){ closeAll(); authModeFn(mode||'login');
+  document.getElementById('authAgree').checked=false; syncAuthBtn(); openM('authModal'); }
+function authModeFn(m){ _authMode=m; var isL=m==='login';
+  document.getElementById('tabLogin').classList.toggle('on',isL);
+  document.getElementById('tabReg').classList.toggle('on',!isL);
+  document.getElementById('panelLogin').hidden=!isL;
+  document.getElementById('panelReg').hidden=isL;
+  document.getElementById('authTitle').textContent=isL?'账号登录':'注册新账号';
+  document.getElementById('authSubmit').textContent=isL?'登录':'注册并登录';
+  setErr(''); }
+function syncAuthBtn(){ document.getElementById('authSubmit').disabled=!document.getElementById('authAgree').checked; }
+function setErr(m){ var e=document.getElementById('authErr'); e.textContent=m; e.hidden=!m; }
+function submitAuth(){ if(!document.getElementById('authAgree').checked){setErr('请先勾选用户协议与隐私政策');return;}
+  var r = _authMode==='register'
+    ? PCDB.register({username:val('regUser'),password:val('regPwd'),confirm:val('regPwd2'),nickName:val('regNick')})
+    : PCDB.loginWithPassword(val('loginUser'),val('loginPwd'));
+  if(!r.ok){ setErr(r.msg); return; }
+  closeM('authModal'); refreshHeader(); render();
+  toast(r.isNewUser?'注册成功，已赠送 '+RULES.newUserGift+' 积分':'登录成功'); }
+function loginWechat(){ if(!document.getElementById('authAgree').checked){setErr('请先勾选用户协议与隐私政策');return;}
+  var r=PCDB.loginWithWechat({openId:WECHAT_MOCK_OPENID,nickName:'微信用户'});
+  closeM('authModal'); refreshHeader(); render();
+  toast(r.isNewUser?'首次扫码登录已自动注册，赠送 '+RULES.newUserGift+' 积分':'登录成功'); }
+function enterGuest(){ PCDB.enterGuest(); closeM('authModal'); refreshHeader(); render(); toast('已进入游客模式，仅可浏览'); }
+function doLogout(){ PCDB.logout(); closeAll(); refreshHeader(); render(); toast('已退出登录，积分与历史保留'); }
+function clearAllData(){ if(!confirm('将清除本机原型数据（账号 / 积分 / 订单 / 流水 / 书架 / 历史），不可撤销。确认继续？'))return;
+  PCDB.clearAll(); closeAll(); refreshHeader(); render(); toast('本地数据已清理'); }
+function val(id){ return document.getElementById(id).value; }
+
+/* ---------- 个人中心 ---------- */
+function openAccount(){ if(!PCDB.requireSession('查看个人中心')) return;
+  closeAll();
+  document.getElementById('acctLabel').textContent=PCDB.getAccountLabel();
+  document.getElementById('acctCredits').textContent=PCDB.getCredits();
+  document.getElementById('acctEntries').innerHTML=[
+    ['双语书库',"go('library')",'5 积分 / 本下载现成双语书'],
+    ['上传加工',"go('upload')",'10 积分 / 本加工自己的书'],
+    ['我的书架',"go('shelf')",'已下载图书免费再次下载'],
+    ['积分中心',"go('wallet')",'余额 / 套餐 / 明细']
+  ].map(function(x){ return '<button class="entry" onclick="closeM(\'acctModal\');'+x[1]+'"><strong>'+x[0]+'</strong><span>'+x[2]+'</span></button>'; }).join('');
+  var h=PCDB.getHistory().slice(0,5);
+  document.getElementById('acctRecent').innerHTML=h.length?h.map(function(x){
+    return '<div class="rec"><div><div class="d">'+esc(x.name)+'</div><div class="m">'+x.time+'</div></div><div class="v">-'+x.cost+'</div></div>';
+  }).join(''):'<div class="muted">暂无加工任务</div>';
+  openM('acctModal'); }
+
+/* ---------- 书库视图 ---------- */
+function bannerHtml(){ return '<div class="banner"><h1>先搜书库，省一半积分</h1>'+
+  '<p>已有加工好的双语对照版？直接下载即可；没有再上传加工，全程段落级中英对照。</p>'+
+  '<div class="fee-compare">'+
+    '<div class="fee-card hot"><strong>5 积分 / 本</strong><span>书库现成双语书 · 直接下载 · 重复下载免费</span></div>'+
+    '<div class="fee-card"><strong>10 积分 / 本</strong><span>上传自己的外文电子书 · 加工成双语对照版</span></div>'+
+  '</div></div>'; }
+function bookCard(b){ return '<div class="book" onclick="go(\'book?id='+b.id+'\')">'+
+  '<div class="cover" style="background:'+b.coverBg+'"><span class="badge">'+b.category+'</span>'+
+    b.coverIcon+'<span class="price">5 积分</span></div>'+
+  '<div class="book-body"><div class="book-title">'+esc(b.title)+'</div>'+
+    '<div class="book-orig">'+esc(b.titleOriginal)+'</div>'+
+    '<div class="book-author">'+esc(b.author)+' · '+b.lang+' · '+b.year+'</div>'+
+    '<div class="book-meta"><span>↓ '+b.downloads.toLocaleString()+' 次下载</span><span>★ '+b.rating+'</span></div></div></div>'; }
+function viewLibrary(){
+  var list=PCDB.searchBooks(libState);
+  var cats=LIBRARY_CATEGORIES.map(function(c){
+    return '<button class="cat'+(libState.category===c?' on':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>'; }).join('');
+  var grid=list.length?list.map(bookCard).join(''):
+    '<div class="empty" style="grid-column:1/-1"><div class="em-ico">🔎</div><h3>书库暂无此书</h3>'+
+    '<p>没有找到匹配的中英双语版，可以上传你手上的外文原书自己加工。</p>'+
+    '<button class="btn btn-primary" onclick="go(\'upload\')">上传加工此书（10 积分 / 本）</button> '+
+    '<button class="btn btn-ghost" onclick="clearFilter()">清除筛选</button></div>';
+  return bannerHtml()+'<div class="library-layout"><aside class="side"><h3>图书分类</h3>'+cats+
+    '<div class="side-note">计费口径<br>加工 <strong>10 积分 / 本</strong><br>书库下载 <strong>5 积分 / 本</strong><br>同一本书重复下载免费<br><br>共 '+LIBRARY_BOOKS.length+' 本双语书 · 原型 Mock 数据</div></aside>'+
+    '<div class="main-panel"><div class="toolbar"><div class="search"><span class="ico">🔍</span>'+
+      '<input id="kw" placeholder="搜索中文书名 / 原书名 / 作者，例如 Pride、Austen、计算机" value="'+esc(libState.keyword)+'" oninput="setKw(this.value)"></div>'+
+      '<select class="sel" onchange="setSort(this.value)">'+
+      '<option value="hot"'+(libState.sort==='hot'?' selected':'')+'>热门优先</option>'+
+      '<option value="rating"'+(libState.sort==='rating'?' selected':'')+'>评分优先</option>'+
+      '<option value="new"'+(libState.sort==='new'?' selected':'')+'>最新出版</option></select></div>'+
+    '<div class="result-meta">共 '+list.length+' 本 · 分类：'+libState.category+
+      (libState.keyword?' · 关键词「'+esc(libState.keyword)+'」':'')+'</div>'+
+    '<div class="grid">'+grid+'</div></div></div>';
+}
+function setKw(v){ libState.keyword=v; renderLibraryResults(); }
+function setCat(c){ libState.category=c; render(); }
+function setSort(s){ libState.sort=s; renderLibraryResults(); }
+function clearFilter(){ libState={keyword:'',category:'全部',sort:'hot'}; render(); }
+/* 局部刷新，避免输入时重建 input 导致失焦 */
+function renderLibraryResults(){
+  var list=PCDB.searchBooks(libState), box=document.querySelector('#view .grid');
+  if(!box) return;
+  box.innerHTML=list.length?list.map(bookCard).join(''):
+    '<div class="empty" style="grid-column:1/-1"><div class="em-ico">🔎</div><h3>书库暂无此书</h3>'+
+    '<p>没有找到匹配的中英双语版，可以上传你手上的外文原书自己加工。</p>'+
+    '<button class="btn btn-primary" onclick="go(\'upload\')">上传加工此书（10 积分 / 本）</button> '+
+    '<button class="btn btn-ghost" onclick="clearFilter()">清除筛选</button></div>';
+  var meta=document.querySelector('#view .result-meta');
+  if(meta) meta.textContent='共 '+list.length+' 本 · 分类：'+libState.category+
+    (libState.keyword?' · 关键词「'+libState.keyword+'」':'');
+}
+
+/* ---------- 详情页 ---------- */
+function viewBook(id){
+  var b=PCDB.getBookById(id);
+  if(!b) return '<div class="card"><h2>图书不存在</h2><button class="btn btn-ghost" onclick="go(\'library\')">返回书库</button></div>';
+  var owned=PCDB.getDownloads().some(function(d){ var s=PCDB.getSession(); return d.bookId===id&&d.userId===(s?s.userId:''); });
+  var samples=b.sample.map(function(x){ return '<div class="sample-row"><div class="en">'+esc(x.en)+'</div><div class="zh">'+esc(x.zh)+'</div></div>'; }).join('');
+  var chapters=b.chapters.map(function(c,i){ return '<div class="kv"><span>第 '+(i+1)+' 章</span><span>'+esc(c)+'</span></div>'; }).join('');
+  return '<div style="margin-bottom:16px"><a href="javascript:void(0)" onclick="go(\'library\')">← 返回双语书库</a></div>'+
+    '<div class="detail"><div><div class="detail-cover" style="background:'+b.coverBg+'">'+b.coverIcon+'</div>'+
+    '<div class="card" style="margin-top:16px"><h2>书目信息</h2>'+
+      kv('分类',b.category)+kv('原语言',b.lang)+kv('出版年',String(b.year))+
+      kv('作者',b.author)+kv('可选格式',b.formats.join(' / ').toUpperCase())+
+      kv('文件大小',b.sizeMB+' MB')+kv('下载量',b.downloads.toLocaleString())+kv('评分','★ '+b.rating)+'</div></div>'+
+    '<div><div class="card"><span class="pill">'+b.category+'</span><span class="pill green">已加工双语版</span>'+
+      '<h2 style="margin-top:12px">'+esc(b.title)+'</h2><div class="muted" style="margin-bottom:6px">'+esc(b.titleOriginal)+' · '+esc(b.author)+'</div>'+
+      '<p style="margin-top:12px;color:var(--text2)">'+esc(b.summary)+'</p></div>'+
+    '<div class="card"><h2>目录</h2>'+chapters+'</div>'+
+    '<div class="card"><h2>双语样章</h2>'+samples+'<div class="muted">以上为段落级「原文 / 译文」对照示例，完整内容在下载文件中。</div></div>'+
+    '<div class="dl-card"><div class="dl-price">5 <span>积分 / 本</span></div>'+
+      '<div class="muted" style="margin:6px 0 14px">'+(owned?'✅ 已在你的书架，本次下载免费':'书库现成双语书，下载后可随时重复免费下载')+'</div>'+
+      '<button class="btn btn-primary btn-block" style="margin-top:0" onclick="doDownload(\''+b.id+'\')">'+
+        (owned?'已在书架 · 免费再次下载':'立即下载（5 积分）')+'</button>'+
+      '<div class="muted" style="margin-top:10px">自己上传加工也不是不行，但需 10 积分 / 本 · <a href="javascript:void(0)" onclick="go(\'upload\')">去上传加工</a></div>'+
+    '</div></div></div>';
+}
+function kv(k,v){ return '<div class="kv"><span>'+k+'</span><span>'+esc(v)+'</span></div>'; }
+function doDownload(id){ var r=PCDB.downloadBook(id);
+  if(!r.ok){ if(r.msg==='积分不足'){ toast('积分不足：书库下载需 '+RULES.downloadCost+' 积分'); go('wallet'); } else toast(r.msg); return; }
+  refreshHeader();
+  toast(r.free?'已在书架，本次免费，不重复扣分':'下载成功，扣除 '+r.cost+' 积分');
+  setTimeout(function(){ render(); },350); }
+
+/* ---------- 我的书架 ---------- */
+function viewShelf(){ var l=PCDB.getShelf();
+  var rows=l.length?l.map(function(x){ return '<div class="rec"><div><div class="d">'+esc(x.book.title)+
+    ' <span class="muted">'+esc(x.book.titleOriginal)+'</span></div>'+
+    '<div class="m">'+x.rec.time+' · 首次下载 '+(x.rec.cost>0?'-'+x.rec.cost+' 积分':'免费')+' · '+esc(x.rec.refId.slice(-8))+'</div></div>'+
+    '<div><button class="btn btn-ghost" onclick="doDownload(\''+x.book.id+'\')">免费再次下载</button> '+
+    '<button class="btn btn-ghost" onclick="go(\'book?id='+x.book.id+'\')">详情</button></div></div>'; }).join(''):
+    '<div class="empty"><div class="em-ico">📚</div><h3>书架还是空的</h3><p>去双语书库看看有没有已经加工好的版本，5 积分 / 本即可下载。</p>'+
+    '<button class="btn btn-primary" onclick="go(\'library\')">去双语书库</button></div>';
+  return '<div class="card"><h2>我的书架</h2><div class="muted">已下载的图书会一直保留在这里，重复下载不再扣分（BR-26）。当前 '+l.length+' 本。</div></div>'+
+    '<div class="card">'+rows+'</div>'; }
+
+/* ---------- 上传加工 ---------- */
+function viewUpload(){
+  var rows=_pendingFiles.length?_pendingFiles.map(function(f,i){
+    return '<div class="file-row"><span>📄 '+esc(f.name)+' <span class="muted">'+f.size+'</span></span>'+
+      '<button class="btn btn-ghost" onclick="removeFile('+i+')">移除</button></div>'; }).join(''):
+    '<div class="muted" style="margin-top:14px">尚未选择文件。支持 PDF / DOCX / EPUB / TXT / MD / HTML 批量上传。</div>';
+  var cost=_pendingFiles.length*RULES.processCost;
+  return '<div class="card"><h2>上传外文图书，加工成中英双语对照版</h2>'+
+    '<div class="muted">先确认书库里没有现成版本：书库下载只要 <strong>5 积分 / 本</strong>，自己加工需 <strong>10 积分 / 本</strong>。 '+
+    '<a href="javascript:void(0)" onclick="go(\'library\')">先去书库搜一下 →</a></div></div>'+
+    '<div class="card"><div class="drop" id="drop" onclick="document.getElementById(\'fileInput\').click()">'+
+      '<div class="ico">📥</div><h3>点击选择图书文件，或拖拽到此处</h3>'+
+      '<div class="muted">支持多文件批量上传 · 自动识别源语言 · 段落级双语对照</div></div>'+
+      '<input type="file" id="fileInput" multiple style="display:none" onchange="onFiles(this.files)">'+rows+
+      '<div class="cost-line"><div><div class="muted">待加工 '+_pendingFiles.length+' 本 · 10 积分 / 本</div>'+
+      '<div style="font-size:13px">注册赠送 10 积分 · 当前余额 '+(PCDB.isLoggedIn()?PCDB.getCredits():'—')+' 积分</div></div>'+
+      '<div><strong>'+cost+' 积分</strong> <button class="btn btn-primary" style="margin-left:14px" onclick="startProcess()"'+
+      (_pendingFiles.length?'':' disabled')+'>开始加工</button></div></div></div>';
+}
+function fsize(n){ if(n<1024)return n+' B'; if(n<1048576)return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(1)+' MB'; }
+function onFiles(fl){ for(var i=0;i<fl.length;i++){
+    if(!_pendingFiles.some(function(x){return x.name===fl[i].name&&x.size===fl[i].size;}))
+      _pendingFiles.push({name:fl[i].name,size:fsize(fl[i].size)}); } render(); }
+function removeFile(i){ _pendingFiles.splice(i,1); render(); }
+function startProcess(){
+  if(!_pendingFiles.length) return;
+  if(!PCDB.requireSession('提交图书加工任务')) return;
+  var cost=_pendingFiles.length*RULES.processCost;
+  if(PCDB.getCredits()<cost){ toast('积分不足：本次需 '+cost+' 积分'); go('wallet'); return; }
+  var refId='TASK_'+Date.now();
+  if(!PCDB.consumeCredits(cost,refId,'加工消耗：'+_pendingFiles.length+' 本')){ toast('积分扣除失败'); return; }
+  PCDB.addHistory({name:'批量加工任务',count:_pendingFiles.length,cost:cost,
+    time:fmtTime(new Date()),refId:refId,status:'done'});
+  var n=_pendingFiles.length; _pendingFiles=[]; refreshHeader(); render();
+  toast('已提交 '+n+' 本加工任务，扣除 '+cost+' 积分（原型模拟）');
+}
+
+/* ---------- 积分中心 ---------- */
+function viewWallet(){
+  var pkgs=RULES.packages.map(function(p){ return '<div class="pkg" onclick="openRecharge(\''+p.id+'\')">'+
+    '<div class="n">'+p.credits+' <span style="font-size:12px;font-weight:500;color:var(--text2)">积分</span></div>'+
+    '<div class="p">'+p.label+'</div><div class="b">'+(p.bonus?'含 '+p.bonus+' 积分赠送':'无赠送')+'</div></div>'; }).join('');
+  var recs=PCDB.getRecords().slice(0,8).map(function(r){
+    var plus=r.change>0; return '<div class="rec"><div><div class="d">'+esc(r.desc)+'</div>'+
+      '<div class="m">'+r.time+' · 余额 '+r.balance+(r.ref_id?' · '+esc(String(r.ref_id).slice(-8)):'')+'</div></div>'+
+      '<div class="v'+(plus?' plus':'')+'">'+(plus?'+':'')+r.change+'</div></div>'; }).join('');
+  return '<div class="balance"><div style="font-size:12px;opacity:.9">当前积分余额</div>'+
+    '<div class="num">'+(PCDB.isLoggedIn()?PCDB.getCredits():'—')+'</div>'+
+    '<div style="font-size:11px;opacity:.9">10 积分 / 本（加工）· 5 积分 / 本（书库下载）· 注册赠送 10 积分（每人一次）</div></div>'+
+    '<div class="card"><h2>充值套餐</h2><div class="pkg-grid">'+pkgs+'</div>'+
+      '<div class="muted" style="margin-top:14px">充值需先登录；每笔订单生成订单号，支付成功仅入账一次。原型为模拟支付。</div></div>'+
+    '<div class="card"><h2>最近积分明细 <a href="javascript:void(0)" onclick="go(\'records\')" style="font-size:12px;font-weight:400">查看全部 →</a></h2>'+
+      (recs||'<div class="muted">暂无积分流水</div>')+'</div>';
+}
+function viewRecords(){ var l=PCDB.getRecords().filter(function(r){
+    if(_recFilter==='all')return true;
+    if(_recFilter==='gain')return r.type==='gift'||r.type==='recharge';
+    return r.type==='consume'||r.type==='refund'; });
+  var tabs=[['all','全部'],['gain','获取'],['consume','消耗']].map(function(t){
+    return '<button class="'+(_recFilter===t[0]?'on':'')+'" onclick="setRecFilter(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('');
+  var rows=l.length?l.map(function(r){ var plus=r.change>0;
+    return '<div class="rec"><div><div class="d">'+esc(r.desc)+'</div>'+
+      '<div class="m">'+r.time+' · 余额 '+r.balance+(r.ref_id?' · '+esc(String(r.ref_id).slice(-8)):'')+'</div></div>'+
+      '<div class="v'+(plus?' plus':'')+'">'+(plus?'+':'')+r.change+'</div></div>'; }).join(''):
+      '<div class="muted" style="padding:24px;text-align:center">暂无积分流水</div>';
+  return '<div class="card"><h2>积分明细</h2><div class="tabs">'+tabs+'</div>'+rows+'</div>';
+}
+function setRecFilter(f){ _recFilter=f; render(); }
+function openRecharge(id){ if(!PCDB.requireSession('创建充值订单')) return;
+  var p=RULES.packages.filter(function(x){return x.id===id;})[0]; if(!p)return;
+  _currentOrder=PCDB.createOrder(p); renderOrder();
+  document.getElementById('payBtn').textContent='确认支付（模拟）';
+  closeM('acctModal'); openM('rechargeModal'); }
+function renderOrder(){ var o=_currentOrder; if(!o)return;
+  document.getElementById('orderBox').innerHTML='<div class="kv"><span>订单号</span><span style="font-family:monospace;font-size:11px">'+o.orderNo+'</span></div>'+
+    '<div class="kv"><span>应付金额</span><span>¥ '+o.price+'</span></div>'+
+    '<div class="kv"><span>到账积分</span><span>'+o.credits+' 积分</span></div>'+
+    '<div class="kv"><span>订单状态</span><span>'+(o.status==='paid'?'paid（已支付）':'created（待支付）')+'</span></div>'; }
+function confirmPay(){ if(!_currentOrder)return; if(!PCDB.requireSession('确认支付'))return;
+  var r=PCDB.payOrder(_currentOrder.orderNo); if(!r.ok){toast(r.msg);return;}
+  _currentOrder.status='paid'; renderOrder();
+  document.getElementById('payBtn').textContent='再次确认支付（验证幂等）';
+  refreshHeader(); toast(r.already?'该订单已支付，积分不重复入账':'支付成功，到账 '+r.credits+' 积分'); }
+function cancelOrder(){ var ok=_currentOrder?PCDB.cancelOrder(_currentOrder.orderNo):false;
+  _currentOrder=null; closeM('rechargeModal'); toast(ok?'订单已取消':'订单已支付或不存在，无法取消'); go('wallet'); }
+
+/* ---------- Router ---------- */
+function go(h){ location.hash='#'+h; if(location.hash==='#'+h) render(); }
+function currentView(){ var h=location.hash.replace(/^#/,'')||'library';
+  var p=h.split('?'), name=p[0], q={};
+  if(p[1]) p[1].split('&').forEach(function(kv2){ var a=kv2.split('='); q[a[0]]=decodeURIComponent(a[1]||''); });
+  return {name:name,q:q}; }
+function render(){
+  var v=currentView(), html='';
+  switch(v.name){
+    case 'book': html=viewBook(v.q.id); break;
+    case 'shelf': html=viewShelf(); break;
+    case 'upload': html=viewUpload(); break;
+    case 'wallet': html=viewWallet(); break;
+    case 'records': html=viewRecords(); break;
+    case 'account': openAccount(); return;
+    default: html=viewLibrary();
+  }
+  document.getElementById('view').innerHTML=html;
+  document.querySelectorAll('#nav a').forEach(function(a){
+    a.classList.toggle('on', a.getAttribute('data-view')===(v.name==='book'?'library':v.name)); });
+  refreshHeader();
+  if(v.name==='upload') bindDrop();
+}
+function bindDrop(){ var d=document.getElementById('drop'); if(!d)return;
+  d.addEventListener('dragover',function(e){e.preventDefault();d.classList.add('over');});
+  d.addEventListener('dragleave',function(){d.classList.remove('over');});
+  d.addEventListener('drop',function(e){e.preventDefault();d.classList.remove('over');onFiles(e.dataTransfer.files);}); }
+window.addEventListener('hashchange',render);
+document.querySelectorAll('.mask').forEach(function(m){
+  m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('show'); }); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAll(); });
+
+PCDB.initCredits();
+refreshHeader();
+render();
+</script>
+</body>
+</html>

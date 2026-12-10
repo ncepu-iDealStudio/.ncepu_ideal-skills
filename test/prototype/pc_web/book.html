@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图书详情 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="crumb" id="crumb"></div>
+  <div id="detail"></div>
+  <div class="card" id="recoCard">
+    <h2>同语言对 · 同难度推荐</h2>
+    <div class="muted" style="margin-bottom:14px">按「语言对 + 阅读难度」双维度挑选，方便逐级进阶阅读（FR-I10）。</div>
+    <div class="rec-grid" id="reco"></div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+var bookId = PCB.qs().id || '';
+var b = PCDB.getBookById(bookId);
+
+function isOwned() {
+  var s = PCDB.getSession(), uid = s ? s.userId : '';
+  return PCDB.getDownloads().some(function (d) { return d.bookId === bookId && d.userId === uid; });
+}
+
+function render() {
+  var crumb = document.getElementById('crumb'), box = document.getElementById('detail');
+  if (!b) {
+    crumb.innerHTML = '<a href="index.html">双语书库</a> / 未找到';
+    box.innerHTML = '<div class="card"><h2>图书不存在</h2>' +
+      '<div class="muted" style="margin-bottom:14px">请检查链接中的 id，或返回书库重新挑选。</div>' +
+      '<a class="btn btn-ghost" href="index.html">返回双语书库</a></div>';
+    document.getElementById('recoCard').hidden = true;
+    return;
+  }
+
+  crumb.innerHTML = '<a href="index.html">双语书库</a> / ' +
+    '<a href="' + PCB.href('index.html', { pair: b.pair }) + '">' + esc(b.pair) + '</a> / ' +
+    '<a href="' + PCB.href('index.html', { pair: b.pair, level: b.level }) + '">' + esc(b.level) + '</a> / ' +
+    esc(b.title);
+
+  var samples = b.sample.map(function (x) {
+    return '<div class="sample-row"><div class="en">' + esc(x.en) + '</div>' +
+      '<div class="zh">' + esc(x.zh) + '</div></div>';
+  }).join('');
+  var chapters = b.chapters.map(function (c, i) {
+    return '<div class="kv"><span>第 ' + (i + 1) + ' 章</span><span>' + esc(c) + '</span></div>';
+  }).join('');
+  var owned = isOwned();
+
+  box.innerHTML = '<div class="detail">' +
+    '<div>' +
+      '<div class="detail-cover" style="background:' + b.coverBg + '">' + b.coverIcon + '</div>' +
+      '<div class="card" style="margin-top:16px"><h2>书目信息</h2>' +
+        PCB.kv('语言对', b.pair) + PCB.kv('阅读难度', b.level) + PCB.kv('学科标签', b.category) +
+        PCB.kv('原语言', b.lang) + PCB.kv('出版年', String(b.year)) + PCB.kv('作者', b.author) +
+        PCB.kv('可选格式', b.formats.join(' / ').toUpperCase()) + PCB.kv('文件大小', b.sizeMB + ' MB') +
+        PCB.kv('下载量', b.downloads.toLocaleString()) + PCB.kv('评分', '★ ' + b.rating) +
+      '</div>' +
+    '</div>' +
+    '<div>' +
+      '<div class="card"><div class="book-badges" style="margin:0 0 10px">' +
+        PCB.levelBadge(b.level) + PCB.pairBadge(b.pair) + PCB.subjectBadge(b.category) +
+        '<span class="pill green">已加工双语版</span></div>' +
+        '<h2 style="margin-top:10px">' + esc(b.title) + '</h2>' +
+        '<div class="muted">' + esc(b.titleOriginal) + ' · ' + esc(b.author) + '</div>' +
+        '<p style="margin-top:12px;color:var(--text2)">' + esc(b.summary) + '</p>' +
+        '<div class="muted" style="margin-top:10px">难度说明：' + LEVEL_NOTES[b.level] + '</div></div>' +
+      '<div class="card"><h2>目录</h2>' + chapters + '</div>' +
+      '<div class="card"><h2>双语样章</h2>' + samples +
+        '<div class="muted">以上为段落级「原文 / 译文」对照示例，完整内容在下载文件中。</div></div>' +
+      '<div class="dl-card">' +
+        '<div class="dl-price">' + RULES.downloadCost + ' <span>积分 / 本</span></div>' +
+        '<div class="muted" style="margin:6px 0 14px">' +
+          (owned ? '✅ 已在你的书架，本次下载免费（BR-26）' : '书库现成双语书，下载后可随时重复免费下载') + '</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:0" onclick="doDownload()">' +
+          (owned ? '已在书架 · 免费再次下载' : '立即下载（' + RULES.downloadCost + ' 积分）') + '</button>' +
+        '<div class="muted" style="margin-top:10px">自己上传加工需 ' + RULES.processCost +
+          ' 积分 / 本 · <a href="upload.html">去上传加工</a> · <a href="shelf.html">我的书架</a></div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  var picks = PCDB.sameLevelPicks(b, 3);
+  document.getElementById('reco').innerHTML = picks.length
+    ? picks.map(function (x) { return PCB.bookCard(x); }).join('')
+    : '<div class="muted">该语言对与难度组合下暂无其它推荐书目。</div>';
+}
+
+function doDownload() {
+  if (!PCDB.isLoggedIn()) { PCB.requireSession('下载双语图书'); return; }
+  var r = PCDB.downloadBook(bookId);
+  if (!r.ok) {
+    if (r.msg === '积分不足') {
+      PCB.toast('积分不足：书库下载需 ' + RULES.downloadCost + ' 积分');
+      setTimeout(function () { location.href = 'wallet.html'; }, 700);
+    } else PCB.toast(r.msg);
+    return;
+  }
+  PCB.refreshHeader();
+  PCB.toast(r.free ? '已在书架，本次免费，不重复扣分' : '下载成功，扣除 ' + r.cost + ' 积分');
+  render();
+}
+
+PCB.init('library');
+render();
+</script>
+</body>
+</html>
