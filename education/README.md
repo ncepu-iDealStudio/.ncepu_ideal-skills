@@ -10,10 +10,11 @@ education/
 ├── lesson-prep-assistant/  # 自学讲义与材料包
 ├── teaching-pptx/          # 教师确认提纲后生成教学 PPTX
 ├── prepkit/                # 信息学竞赛备课
+├── textbook-writer/        # 教材/图书写作套件（6 技能，含计算机学科档案）
 └── TeachAnyHE/             # 高校互动课件与仿真
 ```
 
-四项技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。
+各技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。`textbook-writer` 是 6 个技能以相对路径互引的套件，须整体放入并保持 6 个目录同级，缺一即断链（详见其 `PROVENANCE.md`）。
 
 ## 技能总览
 
@@ -23,6 +24,7 @@ education/
 | [`teaching-pptx`](teaching-pptx/SKILL.md) · [使用说明](teaching-pptx/README.md) | 任课教师与助教 | 可编辑的 16:9 PPTX + 演讲者备注 | 只给知识点即可起步，逐页提纲经教师确认后才出片 |
 | [`prepkit`](prepkit/SKILL.md) | 信息学奥赛教练 | 备课思路与质量参照 | 不设固定流程的竞赛备课思考框架 |
 | [`TeachAnyHE`](TeachAnyHE/SKILL.md) · [使用说明](TeachAnyHE/README.md) | 高校教师 / 助教 / 研究生 | 互动课件、仿真、知识图谱等 | 面向本科与研究生课程的互动学习体验开发 |
+| [`textbook-writer`](textbook-writer/PROVENANCE.md) | 计算机教材 / 图书作者（也支持理科、人文、经济） | 整本教材 Word 终稿 + 逐章 Markdown + 习题与验证记录 | 五阶段流水线：教学设计 → 大纲 → 逐章写作 → 审核定稿，每题答案必验，内置计算机学科档案 |
 
 ## 各技能简介
 
@@ -42,12 +44,17 @@ education/
 
 面向大学本科与研究生课程的高等教育互动课件开发技能，覆盖数学、计算机、通信、电气、自动化等专业。目标是做出有问题锚点、有推导或仿真、有讲解、有评估、有知识体系映射的学习体验，而非把知识堆进页面：可做算法可视化、公式推导、信号与电路仿真、教学动画、AI 助教、TTS 讲解、课程知识图谱、课程设计与实验项目等。它以专业培养方案、课程教学大纲和教材目录为依据，在本地生成课程知识图谱，不依赖外部平台。当前为 2.0.0 版，是 TeachAny 的高等教育改造版，K-12 专属部分已替换为高校对应概念。
 
+### textbook-writer
+
+改编自 [cabbage2000-lab/textbook-writer-skills](https://github.com/cabbage2000-lab/textbook-writer-skills)（MIT）的教材写作套件，6 个技能协作完成一本多章节教材或技术图书：先做教学设计（UbD 逆向设计 + 双 gate 作者确认），再倒推章节树与 Bloom 梯度，逐章独立写作（每章只读本章切片，长教材不爆上下文），进度落盘可断点续写，最后审校定稿并导出 Word。核心纪律是「每题答案必验」——按学科档案定义的手段核对，验证不了的标注「需作者确认」，绝不编造。本仓库新增了 `computer-science` 学科档案，使它专门适合规划与创作计算机相关的图书和教材（代码可运行验证、API 核对官方文档、版本与依赖标注）；同时保留 stem / humanities / economics 三份档案。写技术图书时把「学生」读作「读者」即可，无需改流程。详见 [PROVENANCE.md](textbook-writer/PROVENANCE.md)。
+
 ## 怎么选
 
 - 要写学生自己读的讲义或自学材料：`lesson-prep-assistant`
 - 只有知识点，想先审提纲再生成教学 PPTX：`teaching-pptx`
 - 要备信息学奥赛课、需要课堂质量参照：`prepkit`
 - 要做大学互动课件、仿真或知识图谱：`TeachAnyHE`
+- 要规划并写一本系统的计算机教材或技术图书（含习题验证、可导出 Word 终稿）：`textbook-writer`
 
 ## 来源与许可
 
@@ -57,5 +64,6 @@ education/
 | `teaching-pptx` | 本仓库维护 | 未单独声明 |
 | `prepkit` | 外部仓库「备课」 | 未找到许可证文件，再分发前需联系原作者确认 |
 | `TeachAnyHE` | TeachAny 系列外部仓库 | AGPL-3.0 |
+| `textbook-writer` | cabbage2000-lab/textbook-writer-skills（外部仓库） | MIT |
 
 > 使用与再分发时请留意：AGPL-3.0 属于强 copyleft，对外提供网络服务时需开源相应修改；未声明许可的技能默认不应擅自再分发。
