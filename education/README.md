@@ -11,10 +11,11 @@ education/
 ├── teaching-pptx/          # 教师确认提纲后生成教学 PPTX
 ├── prepkit/                # 信息学竞赛备课
 ├── textbook-writer/        # 教材/图书写作套件（6 技能，含计算机学科档案）
+├── open-book-writer/       # CLI 驱动的项目式写书，导入 Word 大纲批量生成并导出 DOCX
 └── TeachAnyHE/             # 高校互动课件与仿真
 ```
 
-各技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。`textbook-writer` 是 6 个技能以相对路径互引的套件，须整体放入并保持 6 个目录同级，缺一即断链（详见其 `PROVENANCE.md`）。
+各技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。`textbook-writer` 是 6 个技能以相对路径互引的套件，须整体放入并保持 6 个目录同级，缺一即断链（详见其 `PROVENANCE.md`）。`open-book-writer` 为单技能，运行时需宿主提供 Python 3.10+ 与 DeepSeek 兼容 API Key（详见其 `PROVENANCE.md`）。
 
 ## 技能总览
 
@@ -25,6 +26,7 @@ education/
 | [`prepkit`](prepkit/SKILL.md) | 信息学奥赛教练 | 备课思路与质量参照 | 不设固定流程的竞赛备课思考框架 |
 | [`TeachAnyHE`](TeachAnyHE/SKILL.md) · [使用说明](TeachAnyHE/README.md) | 高校教师 / 助教 / 研究生 | 互动课件、仿真、知识图谱等 | 面向本科与研究生课程的互动学习体验开发 |
 | [`textbook-writer`](textbook-writer/PROVENANCE.md) | 计算机教材 / 图书作者（也支持理科、人文、经济） | 整本教材 Word 终稿 + 逐章 Markdown + 习题与验证记录 | 五阶段流水线：教学设计 → 大纲 → 逐章写作 → 审核定稿，每题答案必验，内置计算机学科档案 |
+| [`open-book-writer`](open-book-writer/PROVENANCE.md) | 已有 Word / 结构化大纲的教材 / 技术书作者 | 可续写 JSON 工程 + 排版好的 A4 DOCX 书稿 | CLI 驱动：导入大纲 → 批量生成章节 → 质量检查 → 导出 DOCX，需 Python 与 DeepSeek 兼容 API |
 
 ## 各技能简介
 
@@ -48,13 +50,18 @@ education/
 
 改编自 [cabbage2000-lab/textbook-writer-skills](https://github.com/cabbage2000-lab/textbook-writer-skills)（MIT）的教材写作套件，6 个技能协作完成一本多章节教材或技术图书：先做教学设计（UbD 逆向设计 + 双 gate 作者确认），再倒推章节树与 Bloom 梯度，逐章独立写作（每章只读本章切片，长教材不爆上下文），进度落盘可断点续写，最后审校定稿并导出 Word。核心纪律是「每题答案必验」——按学科档案定义的手段核对，验证不了的标注「需作者确认」，绝不编造。本仓库新增了 `computer-science` 学科档案，使它专门适合规划与创作计算机相关的图书和教材（代码可运行验证、API 核对官方文档、版本与依赖标注）；同时保留 stem / humanities / economics 三份档案。写技术图书时把「学生」读作「读者」即可，无需改流程。详见 [PROVENANCE.md](textbook-writer/PROVENANCE.md)。
 
+### open-book-writer
+
+收录自 [fanyikoukouchi/writeBookSkill](https://github.com/fanyikoukouchi/writeBookSkill)（MIT）的单技能，**CLI 驱动的项目式写书工具**。它面向「已有确认的 Word/DOCX 目录或结构化大纲」的场景：`import-docx` 把 Word 目录转成 JSON 大纲，`init` 初始化可断点续写的书籍工程，`write-all` 通过兼容 DeepSeek 的 API 批量生成（或 `--mode continue` 续写 / `--mode rewrite` 重写）各任务，`status` 查看进度与质量评分，`export` 导出排版好的 A4 DOCX（封面、目录域、标题层级、代码块、表格、页眉页码）。脚本自包含，仅依赖标准库 + `python-docx`，`SKILL.md` 运行时动态解析安装目录，整体平移无需改代码。运行需宿主提供 Python 3.10+ 与 `DEEPSEEK_API_KEY`（环境变量注入，不得入库）。它与 `textbook-writer` 互补——前者擅长「有目录 → 批量生成 → 导出 Word」，后者擅长「从零做教学设计与习题验证」。详见 [PROVENANCE.md](open-book-writer/PROVENANCE.md)。
+
 ## 怎么选
 
 - 要写学生自己读的讲义或自学材料：`lesson-prep-assistant`
 - 只有知识点，想先审提纲再生成教学 PPTX：`teaching-pptx`
 - 要备信息学奥赛课、需要课堂质量参照：`prepkit`
 - 要做大学互动课件、仿真或知识图谱：`TeachAnyHE`
-- 要规划并写一本系统的计算机教材或技术图书（含习题验证、可导出 Word 终稿）：`textbook-writer`
+- 已有确认的 Word / DOCX 目录，想批量生成项目式教材并导出排版好的 Word：`open-book-writer`
+- 要从零规划、强调教学设计与习题答案验证，逐章打磨一本系统的计算机教材或技术图书：`textbook-writer`
 
 ## 来源与许可
 
@@ -65,5 +72,6 @@ education/
 | `prepkit` | 外部仓库「备课」 | 未找到许可证文件，再分发前需联系原作者确认 |
 | `TeachAnyHE` | TeachAny 系列外部仓库 | AGPL-3.0 |
 | `textbook-writer` | cabbage2000-lab/textbook-writer-skills（外部仓库） | MIT |
+| `open-book-writer` | fanyikoukouchi/writeBookSkill（外部仓库） | MIT |
 
 > 使用与再分发时请留意：AGPL-3.0 属于强 copyleft，对外提供网络服务时需开源相应修改；未声明许可的技能默认不应擅自再分发。

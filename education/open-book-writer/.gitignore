@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+tests/
+tmp_test.docx
+
+# Private writing projects and generated manuscripts
+data/
+exports/
+*.project.json
+*.docx
+
+# Keep only intentionally added fixtures; exclude editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

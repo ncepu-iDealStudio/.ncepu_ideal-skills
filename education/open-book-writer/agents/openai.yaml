@@ -1,0 +1,4 @@
+interface:
+  display_name: "Open Book Writer"
+  short_description: "Generate project-based books from outlines"
+  default_prompt: "Use $open-book-writer to turn my outline into a project-based book."
