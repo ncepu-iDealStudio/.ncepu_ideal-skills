@@ -2,6 +2,8 @@
 
 Read this file when the skill is installed or invoked by Tencent WorkBuddy.
 
+> Trae, CodeBuddy, Cursor, Claude Code and Codex paths, plus the no-API-key / no-Python degradation table, are covered in [hosts.md](hosts.md) (Chinese). The two run modes (CLI batch vs. host-model writing) are described in `SKILL.md`.
+
 ## Discovery and installation
 
 WorkBuddy uses the standard Agent Skills layout in this repository: a skill directory containing `SKILL.md` plus optional `scripts/` and `references/` resources.

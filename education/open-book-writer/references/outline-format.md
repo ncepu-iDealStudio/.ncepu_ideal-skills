@@ -39,4 +39,5 @@ Rules:
 - A node without `children` is a writing task.
 - Use unique tree paths. Visible numbering may be duplicated in an input Word file; the project file creates a unique internal task id from tree position.
 - Direct project tasks such as `1.4 项目实训` may be leaves beside numbered sections.
-- Importing a DOCX recognizes visible `项目…`, `1.1`, and `1.1.1` patterns. Inspect and edit the output JSON if the source uses a different style.
+- Importing a DOCX recognizes visible `项目…`, `第 1 章 …`, `Chapter 1`, `1.1`, and `1.1.1` patterns. Inspect and edit the output JSON if the source uses a different style.
+- The project file also stores a `profile` (`generic` or `computer-science`) chosen at `init` time; it changes the generation prompt, the extra quality checks and the cover subtitle, and it can be edited directly in the JSON before the first `write`.

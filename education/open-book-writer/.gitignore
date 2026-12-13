@@ -11,6 +11,9 @@ exports/
 *.project.json
 *.docx
 
+# Rendered diagram cache (Mermaid -> PNG), regenerated on export
+.figure-cache/
+
 # Keep only intentionally added fixtures; exclude editor and OS noise
 .DS_Store
 Thumbs.db

@@ -11,11 +11,11 @@ education/
 ├── teaching-pptx/          # 教师确认提纲后生成教学 PPTX
 ├── prepkit/                # 信息学竞赛备课
 ├── textbook-writer/        # 教材/图书写作技能包（单入口 SKILL.md + 6 个模块）
-├── open-book-writer/       # CLI 驱动的项目式写书，导入 Word 大纲批量生成并导出 DOCX
+├── open-book-writer/       # CLI 驱动的写书：导入 Word 大纲批量生成，支持计算机图书与图示导出
 └── TeachAnyHE/             # 高校互动课件与仿真
 ```
 
-各技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。`textbook-writer` 已改造为**单入口技能包**：根级 `SKILL.md` 负责路由，6 个模块（`textbook/`、`textbook-outline/`、`textbook-chapter/`、`textbook-exercises/`、`textbook-lesson-plan/`、`textbook-init/`）作为子目录一并导入，只导入子目录会断链（安装、分工与常见问题见其 [README](textbook-writer/README.md)）。`open-book-writer` 为单技能，运行时需宿主提供 Python 3.10+ 与 DeepSeek 兼容 API Key（详见其 `PROVENANCE.md`）。
+各技能各有自己的 `SKILL.md`。在 WorkBuddy 等支持技能目录的工具中，按需导入**单个技能的完整目录**，保留其参考资料、模板和脚本；不要把整个 `education/` 当作一个技能导入。`textbook-writer` 已改造为**单入口技能包**：根级 `SKILL.md` 负责路由，6 个模块（`textbook/`、`textbook-outline/`、`textbook-chapter/`、`textbook-exercises/`、`textbook-lesson-plan/`、`textbook-init/`）作为子目录一并导入，只导入子目录会断链（安装、分工与常见问题见其 [README](textbook-writer/README.md)）。`open-book-writer` 为单技能，CLI 批量生成需宿主提供 Python 3.10+ 与 DeepSeek 兼容 API Key；无 Key 时可让宿主模型按同一套约定直写（详见其 [宿主与运行模式](open-book-writer/references/hosts.md)）。
 
 ## 技能总览
 
@@ -26,7 +26,7 @@ education/
 | [`prepkit`](prepkit/SKILL.md) | 信息学奥赛教练 | 备课思路与质量参照 | 不设固定流程的竞赛备课思考框架 |
 | [`TeachAnyHE`](TeachAnyHE/SKILL.md) · [使用说明](TeachAnyHE/README.md) | 高校教师 / 助教 / 研究生 | 互动课件、仿真、知识图谱等 | 面向本科与研究生课程的互动学习体验开发 |
 | [`textbook-writer`](textbook-writer/SKILL.md) · [使用说明](textbook-writer/README.md) | 计算机教材 / 图书作者（也支持理科、人文、经济） | 整本教材 Word 终稿 + 逐章 Markdown + 习题与验证记录 + 代码清单与图示 | 单入口技能包：教学设计 → 大纲 → 逐章写作 → 审核定稿，每题答案必验，内置计算机学科档案与代码/图示体例 |
-| [`open-book-writer`](open-book-writer/PROVENANCE.md) | 已有 Word / 结构化大纲的教材 / 技术书作者 | 可续写 JSON 工程 + 排版好的 A4 DOCX 书稿 | CLI 驱动：导入大纲 → 批量生成章节 → 质量检查 → 导出 DOCX，需 Python 与 DeepSeek 兼容 API |
+| [`open-book-writer`](open-book-writer/SKILL.md) · [使用说明](open-book-writer/README.zh-CN.md) | 已有 Word / 结构化大纲的教材 / 技术书作者 | 可续写 JSON 工程 + 排版好的 A4 DOCX 书稿（含代码清单与 Mermaid 图） | 导入大纲 → 批量生成 → 质量检查 → 导出 DOCX；`--profile computer-science` 写计算机图书与教程，无 Key 可让宿主模型直写 |
 
 ## 各技能简介
 
@@ -52,7 +52,9 @@ education/
 
 ### open-book-writer
 
-收录自 [fanyikoukouchi/writeBookSkill](https://github.com/fanyikoukouchi/writeBookSkill)（MIT）的单技能，**CLI 驱动的项目式写书工具**。它面向「已有确认的 Word/DOCX 目录或结构化大纲」的场景：`import-docx` 把 Word 目录转成 JSON 大纲，`init` 初始化可断点续写的书籍工程，`write-all` 通过兼容 DeepSeek 的 API 批量生成（或 `--mode continue` 续写 / `--mode rewrite` 重写）各任务，`status` 查看进度与质量评分，`export` 导出排版好的 A4 DOCX（封面、目录域、标题层级、代码块、表格、页眉页码）。脚本自包含，仅依赖标准库 + `python-docx`，`SKILL.md` 运行时动态解析安装目录，整体平移无需改代码。运行需宿主提供 Python 3.10+ 与 `DEEPSEEK_API_KEY`（环境变量注入，不得入库）。它与 `textbook-writer` 互补——前者擅长「有目录 → 批量生成 → 导出 Word」，后者擅长「从零做教学设计与习题验证」。详见 [PROVENANCE.md](open-book-writer/PROVENANCE.md)。
+收录自 [fanyikoukouchi/writeBookSkill](https://github.com/fanyikoukouchi/writeBookSkill)（MIT）的单技能，**CLI 驱动的写书工具**。它面向「已有确认的 Word/DOCX 目录或结构化大纲」的场景：`import-docx` 把 Word 目录转成 JSON 大纲（支持 `项目一` 与 `第 1 章` 两种一级标题），`init` 初始化可断点续写的书籍工程，`write-all` 通过兼容 DeepSeek 的 API 批量生成（或 `--mode continue` 续写 / `--mode rewrite` 重写）各任务，`status` 查看进度与质量评分，`export` 导出排版好的 A4 DOCX（封面、目录域、标题层级、代码块、表格、页眉页码）。
+
+本仓库为它补了两块能力：**① 计算机图书与教程**——`init --profile computer-science` 后，生成提示词强制九条约定（代码先判形态：可运行示例 / 真实源码节选 / 伪代码 / 骨架片段 / 反例；版本与依赖；独立的预期输出块；伪代码必须标「不能直接运行」；真实源码给项目 + 版本/commit + 路径 + 许可，不许凭记忆默写；反例成对；流程图用时序图/类图等 Mermaid 五型；`代码 3-2：…` 与 `图 3-2：…` 编号），质量检查追加四项机械判定，导出时 Mermaid 自动渲染成 PNG、本地截图直接嵌入、图注排成居中小字，缺 `mmdc` 时退化并在导出末尾逐条提示；**② 多宿主独立使用**——新增 [宿主与两种运行模式](open-book-writer/references/hosts.md)，给出 WorkBuddy / Trae / CodeBuddy / Cursor / Claude Code / Codex 的安装位置，并在没有 API Key 或没有 Python 时降级为「宿主模型按同一套约定逐章直写」。脚本仍自包含（标准库 + `python-docx`，`mmdc` 为可选外部工具），`SKILL.md` 运行时动态解析安装目录。它与 `textbook-writer` 互补——前者擅长「有目录 → 批量生成 → 导出 Word」，后者擅长「从零做教学设计与习题验证」。详见 [PROVENANCE.md](open-book-writer/PROVENANCE.md)。
 
 ## 怎么选
 
@@ -60,7 +62,7 @@ education/
 - 只有知识点，想先审提纲再生成教学 PPTX：`teaching-pptx`
 - 要备信息学奥赛课、需要课堂质量参照：`prepkit`
 - 要做大学互动课件、仿真或知识图谱：`TeachAnyHE`
-- 已有确认的 Word / DOCX 目录，想批量生成项目式教材并导出排版好的 Word：`open-book-writer`
+- 已有确认的 Word / DOCX 目录，想批量生成教材或计算机技术书（含代码清单、流程图）并导出排版好的 Word：`open-book-writer`
 - 要从零规划、强调教学设计与习题答案验证，逐章打磨一本系统的计算机教材或技术图书：`textbook-writer`
 
 ## 来源与许可
