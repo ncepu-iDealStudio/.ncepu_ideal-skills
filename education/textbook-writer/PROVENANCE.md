@@ -7,20 +7,20 @@
 - 源许可证：MIT License（<https://github.com/cabbage2000-lab/textbook-writer-skills/blob/main/LICENSE>，Copyright (c) 2026 wjl2025）
 - 改编后的材料在本仓库按 MIT 许可分发。保留版权与许可声明即可自由使用、修改与分发（含商业使用）。
 
-## 套件构成（必须整体安装）
+## 套件构成（单入口，必须整目录导入）
 
-`textbook-writer/` 下含 **6 个互为同级的技能目录**，它们以 `../<技能名>/references/` 相对路径互引，**缺一即断链，必须整体保留、不得拆分**：
+`textbook-writer/` 是一个**完整的 Agent Skill**：根级 `SKILL.md` 是路由入口，下面含 6 个**模块**（上游的 6 个技能）。模块之间以 `../<模块名>/references/` 相对路径互引，**缺一即断链，必须整体保留、不得拆分**：
 
-| 技能 | 角色 |
+| 模块 | 角色 |
 | --- | --- |
-| `textbook` | 主流程：五阶段编排器，`.progress.json` 唯一写者，调度其余技能，中断可续写 |
+| `textbook` | 主流程：五阶段编排器，`.progress.json` 唯一写者，调度其余模块，中断可续写 |
 | `textbook-init` | （可选）开工前规划并创建教材工作目录 |
 | `textbook-outline` | 阶段 1–3：教学定位、UbD 五件套、章节树与 Bloom 梯度规划，**选定学科档案** |
 | `textbook-chapter` | 阶段 4：单章正文（四段式），委托 exercises 出题 |
 | `textbook-exercises` | 三类题生成与逐题验证（读取学科档案第 2 节的验证手段） |
 | `textbook-lesson-plan` | 独立入口：按教材章节或材料备一节课的教案 |
 
-6 个技能共同遵循 `textbook/references/handoff-contract.md`（阶段交接契约、落盘布局、状态机的唯一权威定义）。
+6 个模块共同遵循 `textbook/references/handoff-contract.md`（阶段交接契约、落盘布局、状态机的唯一权威定义）。根目录另有 `README.md`（安装与使用）、`references/workbuddy.md`（宿主运行时约定）与 `PROVENANCE.md`（本文件）。
 
 ## 本仓库做的改编
 
@@ -40,6 +40,12 @@
    - `computer-science` 档案第 4 节随之扩写：五类章节的**配图下限**、教程型图书的四段映射（code-along 化）、代码与图互指、术语表新增 `## 示例工程` 一节、文体附加条款增补第 6–9 条（先判形态、源码溯源、伪代码自曝、反例成对）。
    - 四个消费方接入：`textbook-chapter`（写作流程与章模板 3.1/3.2/第 4 节/自查第 10 条）、`textbook-exercises`（题面代码与配图题、读图类答案的验证）、`textbook-reviewer`（新增第 6 项「代码与图示」走查，全套走查由七项变八项，`textbook` 阶段 5 与交付摘要同步）、`word-layout.md`（代码行宽、图示渲染与成品核对）。
    - 定位说明：这两份文档属于**档案层**（学科增量），不改内核——验证二值化、四段骨架与段名、题目编号与类型名、答案落位一律照旧。
+7. **改造成单入口的 Agent Skill，方便 WorkBuddy 等宿主使用**：上游是 6 个平级技能目录，而主流宿主（WorkBuddy / CodeBuddy / Cursor / Claude Code / Codex）的导入单位是"一个含 `SKILL.md` 的目录"，导入 `textbook/` 就会丢掉其余 5 个模块。现改为：
+   - 新增根级 **`SKILL.md`**（`name: textbook-writer`）：只做**路由**——按用户意图指向 6 个模块之一，并给出路径解析、能力降级、产出位置、状态文件归属等宿主无关约定；frontmatter 只保留可移植字段（`name` / `description` / `version` / `license`），不塞宿主专有字段；
+   - 新增根级 **`README.md`**：安装（WorkBuddy 上传整目录、各宿主路径表）、五条快速开始、产出目录树、依赖与可选工具、六个模块分工、常见问题、与 `open-book-writer` 的取舍；
+   - 新增 **`references/workbuddy.md`**：宿主运行时约定——`SKILL_DIR` 绝对路径解析、Windows 用 `python` 且 `chcp 65001`、产出只写用户工作区（不写技能目录，升级会覆盖）、可选外部工具（`mmdc` / `rsvg-convert` / `pandoc`）缺失时的降级、提问/子任务/子代理/结果预览的能力映射表、安全审计放行清单；
+   - 模块调用沿用上游已有的降级写法（"Skill 工具不可用或未注册时直接读该模块 `SKILL.md`"），并把提问工具（`AskUserQuestion` ↔ `ask_followup_question` ↔ 编号提问）与子代理（`textbook/agents/textbook-reviewer.md` ↔ 同会话自查）的降级补进根入口与宿主文档；
+   - 六个模块的目录名、`SKILL.md` 文件名与相对链接一律不动——整目录导入时 `../` 链接天然成立，宿主即便递归把模块也列成技能，指向的仍是同一份文件树，不影响执行。
 
 ## 图书模式：写计算机图书，不只是教材
 
@@ -59,10 +65,12 @@
 
 ## 快速开始
 
-在任意 AI 宿主的 skills 目录下整体放入这 6 个目录（保持同级），新开会话后说：
+在任意 AI 宿主的技能目录下**整体导入 `textbook-writer/` 这一个目录**（`~/.workbuddy/skills/textbook-writer/` 或宿主对应的项目级路径），新开会话后说：
 
 ```text
-用 textbook 写一本《Python 数据分析入门》图书，面向有编程基础的读者，约 10 章。
+用 textbook-writer 写一本《Python 数据分析入门》图书，面向有编程基础的读者，约 10 章。
 ```
 
-阶段 1 会自动判定学科档案为 `computer-science` 并打印（`学科档案：computer-science`），此后逐章透传，全书的题型、验证手段与代码体例都按该档案执行。也可单独用 `textbook-outline` 只做大纲、`textbook-chapter` 只写一章、`textbook-exercises` 只出题。
+根级 `SKILL.md` 负责路由，阶段 1 会自动判定学科档案为 `computer-science` 并打印（`学科档案：computer-science`），此后逐章透传，全书的题型、验证手段与代码体例都按该档案执行。也可说「只做大纲」「只写第 3 章」「只出一套习题」「按第 4 章备一节课」直达对应模块。
+
+安装步骤、六个模块的分工与常见问题见 [README.md](README.md)；宿主运行时约定（路径解析、能力降级、交付）见 [references/workbuddy.md](references/workbuddy.md)。

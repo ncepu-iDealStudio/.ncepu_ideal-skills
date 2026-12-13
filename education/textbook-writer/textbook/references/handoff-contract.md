@@ -190,6 +190,8 @@
 python3 -B "/技能安装目录/textbook/scripts/export_docx.py" --project "/教材项目目录" --title "线性代数入门" --chapters 8 --answer-layout separate
 ```
 
+Windows 下把 `python3` 换成 `python`（或 `py -3`），路径含中文时保留引号；宿主在用户工作区执行命令，因此脚本路径必须是解析出的绝对路径，不能写裸相对路径。命令、依赖与能力降级细节见 [../../references/workbuddy.md](../../references/workbuddy.md)。
+
 导出器仅需 Python 3.10+ 标准库。它以现有前言、按章号排列的正文、参考答案（仅 `separate`）、表现性任务和术语表组装学生版，目录链接指向 Word 内的书签。作者设计、素材、进度及自检报告留在项目中。文件名中的路径分隔符等特殊字符替换为下划线；以脚本实际输出路径为准。导出器不接触进度文件。
 
 本地 PNG/JPEG 随书嵌入。常用公式转为可编辑的 Word 公式，已安装 Pandoc 时可转换更复杂的 TeX；Mermaid 图可用本地 Mermaid CLI（`mmdc`）渲染，SVG 可用本地 `rsvg-convert` 渲染。若脚本提示图形保留源码，可用宿主已有的绘图工具将原图渲染成提示路径的 PNG，再运行同一命令。复杂公式未能转换时保留 TeX 并报告。检查实际 DOCX 中的目录、首末章、附录与图式；将仍需作者处理的项目按章列入交付摘要。

@@ -4,12 +4,14 @@ description: 动笔写教材前要先规划并创建工作目录时用它：规�
 slug: textbook-init
 displayName: 教材写作·项目初始化
 version: 0.9.0
-summary: 动笔前规划并创建教材工作目录（可选 git 与 README 工作说明），只搭目录骨架、不碰流水线文件，产出交接给 textbook。需与 textbook 同级安装。
+summary: 动笔前规划并创建教材工作目录（可选 git 与 README 工作说明），只搭目录骨架、不碰流水线文件，产出交接给 textbook 主流程。随 textbook-writer 技能包整体导入。
 ---
 
 # textbook-init
 
 动笔前的工作目录规划师：一轮提问弄清作者要写一本还是多本、放在哪里、要不要版本管理，呈现目录方案等确认后创建目录骨架（可含 git 仓库与 README 工作说明），最后把作者交给 textbook 主流程开写。教材项目内部的文件构成以 [../textbook/references/handoff-contract.md](../textbook/references/handoff-contract.md)（下称"契约文档"）第 3 节为唯一权威定义，本 skill 只引用不重复定义。
+
+> 本文件是 `textbook-writer/` 技能包中的**项目初始化模块**，技能入口是同包根目录的 `SKILL.md`；宿主适配见 [../references/workbuddy.md](../references/workbuddy.md)。
 
 ## 何时不触发
 

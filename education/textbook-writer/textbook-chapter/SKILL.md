@@ -1,15 +1,17 @@
 ---
 name: textbook-chapter
-description: 按大纲切片与 UbD 锚点写作、修订或只读审校一章教材（也可写一章计算机教程/技术图书：可运行示例、真实源码节选、伪代码、流程图与示意图）。可依据已有 Word 文档、笔记、讲义及章稿，检查目标与习题、概念讲解、术语、素材及答案。写作采用概念讲解、示范、引导、独立习题四段式。触发语如“根据这份讲义写一章”“润色这一章”“审校第三章”“检查这章的习题能否检验学习目标”。全书审校和项目内修订由 textbook 调度。需与 textbook 系列其余 skill 同级安装。
+description: 按大纲切片与 UbD 锚点写作、修订或只读审校一章教材（也可写一章计算机教程/技术图书：可运行示例、真实源码节选、伪代码、流程图与示意图）。可依据已有 Word 文档、笔记、讲义及章稿，检查目标与习题、概念讲解、术语、素材及答案。写作采用概念讲解、示范、引导、独立习题四段式。触发语如“根据这份讲义写一章”“润色这一章”“审校第三章”“检查这章的习题能否检验学习目标”。全书审校和项目内修订由 textbook 调度。随 textbook-writer 技能包整体导入。
 slug: textbook-chapter
 displayName: 教材写作·单章正文
 version: 0.9.0
-summary: 按四段式写一章正文——概念讲解、示范例题、引导练习、独立习题；只接收输入契约、不读其他章正文，长教材不爆上下文。计算机类稿件按档案体例处理代码形态（可运行/真实源码/伪代码/反例）与图示载体。需与 textbook 系列其余 skill 同级安装。
+summary: 按四段式写一章正文——概念讲解、示范例题、引导练习、独立习题；只接收输入契约、不读其他章正文，长教材不爆上下文。计算机类稿件按档案体例处理代码形态（可运行/真实源码/伪代码/反例）与图示载体。随 textbook-writer 技能包整体导入。
 ---
 
 # textbook-chapter
 
 按四段式模板写一章教材正文：概念讲解 → 示范（教）→ 引导（扶）→ 独立（放）四段，外加章引言与本章小结。章结构的权威来源是 [references/chapter-template.md](references/chapter-template.md)，文体规范是 [references/writing-style.md](references/writing-style.md)。
+
+> 本文件是 `textbook-writer/` 技能包中的**单章写作模块**，技能入口是同包根目录的 `SKILL.md`。被主流程调度或独立触发都可用；宿主适配（路径、能力降级）见 [../references/workbuddy.md](../references/workbuddy.md)。
 
 四段的**标题文案**、后三段的**具体教学动作**、配图类型与文体附加条款取自输入契约里 `学科档案` 指定的档案第 4 节——规格与索引见 [../textbook/references/subject-profile-spec.md](../textbook/references/subject-profile-spec.md)，开写前先读该档案第 4 节。
 

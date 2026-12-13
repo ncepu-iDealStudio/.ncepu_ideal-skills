@@ -4,12 +4,14 @@ description: 生成带 Bloom 层级标注的成套习题时用它，可依据已
 slug: textbook-exercises
 displayName: 教材写作·习题生成
 version: 0.9.0
-summary: 生成示范例题、引导练习、独立习题三类题并逐题验证答案（stem 档案下为真算复核，computer-science 档案下为实际运行代码 / 核对官方文档），每题带 Bloom 层级标注；题面与解答里的代码、图示按档案体例呈现。需与 textbook 系列其余 skill 同级安装。
+summary: 生成示范例题、引导练习、独立习题三类题并逐题验证答案（stem 档案下为真算复核，computer-science 档案下为实际运行代码 / 核对官方文档），每题带 Bloom 层级标注；题面与解答里的代码、图示按档案体例呈现。随 textbook-writer 技能包整体导入。
 ---
 
 # textbook-exercises
 
 生成三类题（示范例题/引导练习/独立习题），每道题带 Bloom 层级标注，**每道题的答案都经过验证才输出**。学科无关的设计与验证纪律见 [references/exercise-design.md](references/exercise-design.md)；本次出题的**题型集与每型的验证手段**取自输入契约 `学科档案` 指定的档案第 2 节（规格与索引见 [../textbook/references/subject-profile-spec.md](../textbook/references/subject-profile-spec.md)）。
+
+> 本文件是 `textbook-writer/` 技能包中的**习题模块**，技能入口是同包根目录的 `SKILL.md`；宿主适配见 [../references/workbuddy.md](../references/workbuddy.md)。
 
 作者提供现有材料时，按 [../textbook/references/source-material-workflow.md](../textbook/references/source-material-workflow.md) 第 3 节从指定片段出题；材料中的现成答案只作为待核对象，不能代替本 skill 的验证。
 

@@ -1,6 +1,6 @@
 ---
 name: textbook
-description: 写一整本多章节教材、成体系的课程讲义或计算机技术图书与教程（含习题），用 Word 或讲义规划整书，续写、修订项目中的指定章，或只读审校全书时使用。计算机类稿件按内置学科档案处理真实源码与伪代码、流程图/时序图/示意图与可运行示例。可全面审稿，也可只查学习目标与习题对齐、术语或答案等指定问题。按 UbD 逆向设计调度五个阶段，进度可恢复，定稿交付 Word。触发语如“写教材”“写一本 Python 入门书”“修订这本教材的第三章”“审校这本教材”。单独写或审一章用 textbook-chapter，只出题用 textbook-exercises。需与 textbook 系列同级安装。
+description: 写一整本多章节教材、成体系的课程讲义或计算机技术图书与教程（含习题），用 Word 或讲义规划整书，续写、修订项目中的指定章，或只读审校全书时使用。计算机类稿件按内置学科档案处理真实源码与伪代码、流程图/时序图/示意图与可运行示例。可全面审稿，也可只查学习目标与习题对齐、术语或答案等指定问题。按 UbD 逆向设计调度五个阶段，进度可恢复，定稿交付 Word。触发语如“写教材”“写一本 Python 入门书”“修订这本教材的第三章”“审校这本教材”。单独写或审一章用 textbook-chapter，只出题用 textbook-exercises。本 skill 是 textbook-writer 技能包的主流程模块，随包整体导入。
 slug: textbook
 displayName: 教材写作流水线
 version: 0.9.0
@@ -10,6 +10,8 @@ summary: UbD 逆向设计驱动的多章节教材写作主流程——五阶段�
 # textbook
 
 写教材的主 skill（orchestrator）：驱动五阶段流程，管理 `.progress.json` 状态实现中断可续，在阶段间传递交接契约，逐章维护 Markdown 源稿，最终交付可编辑的整本 Word 教材。契约、落盘布局、状态机的权威定义见 [references/handoff-contract.md](references/handoff-contract.md)（下称"契约文档"）。
+
+> 本文件是 `textbook-writer/` 技能包中的**主流程模块**，技能入口是同包根目录的 `SKILL.md`（负责路由）。安装时随整包导入；宿主路径解析与能力降级约定见 [../references/workbuddy.md](../references/workbuddy.md)。
 
 学科差异（题型集、验证手段、认知动词、章内段义）不在本 skill 里分支，收拢在**学科档案**中：阶段 1 判定一次，落盘为 `.progress.json` 的 `subject_profile`，逐章原样透传。规格与索引见 [references/subject-profile-spec.md](references/subject-profile-spec.md)。
 

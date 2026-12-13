@@ -4,12 +4,14 @@ description: 教材项目要做教学设计时用它，也能根据已有 Word �
 slug: textbook-outline
 displayName: 教材写作·大纲设计
 version: 0.9.0
-summary: 教材的教学设计阶段——教学定位、UbD 预期结果五件套、章节树与例题 Bloom 梯度，产出 00-教材设计.md。textbook 流水线的阶段 1–3，需与 textbook 系列其余 skill 同级安装。
+summary: 教材的教学设计阶段——教学定位、UbD 预期结果五件套、章节树与例题 Bloom 梯度，产出 00-教材设计.md。textbook 流水线的阶段 1–3，随 textbook-writer 技能包整体导入。
 ---
 
 # textbook-outline
 
 以 UbD 逆向设计完成教材的阶段 1–3：教学定位 → 预期结果设计（核心 gate）→ 评估与章节设计（次要 gate），产出 `00-教材设计.md`。本 skill 是"先想清楚学生该带走什么，再倒推章节和例题"的落地执行者。
+
+> 本文件是 `textbook-writer/` 技能包中的**大纲设计模块**，技能入口是同包根目录的 `SKILL.md`；宿主适配见 [../references/workbuddy.md](../references/workbuddy.md)。
 
 ## 何时不触发
 
