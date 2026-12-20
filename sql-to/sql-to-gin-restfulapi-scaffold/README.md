@@ -265,15 +265,9 @@ sql-to-gin-example/
 
 可先阅读仓库根目录 `docs/` 下通用使用文档，再结合本 README 操作本 Skill：
 
-<<<<<<< HEAD:sql-to/sql-to-gin-restfulapi-scaffold/README.md
-1. [`docs/claude中使用skill配置.md`](../../.docs/claude中使用skill配置.md)
-2. [`docs/Trea中使用skill配置.md`](../../.docs/Trea中使用skill配置.md)
-3. [`docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md`](../../.docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md)
-=======
-1. [`docs/claude中使用skill配置.md`](../docs/claude中使用skill配置.md)
-2. [`docs/Trea中使用skill配置.md`](../docs/Trea中使用skill配置.md)
-3. [`docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md`](../docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md)
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-gin-restfulapi-scaffold/README.md
+1. [`docs/claude中使用skill配置.md`](../../docs/claude中使用skill配置.md)
+2. [`docs/Trea中使用skill配置.md`](../../docs/Trea中使用skill配置.md)
+3. [`docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md`](../../docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md)
 
 说明：
 

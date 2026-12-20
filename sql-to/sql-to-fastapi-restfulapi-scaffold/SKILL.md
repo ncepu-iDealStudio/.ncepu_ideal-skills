@@ -108,11 +108,7 @@ resources/
 - `models/__init__.py` - 模型包（导出 Base / BaseModel）
 - `schemas/__init__.py` - Schema包
 - `schemas/response.py` - 统一响应模型（success/code/data/meta）
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md
 - `utils/` - **基线工具包**（见 `project_baseline.json`；含 `logger` / `custom_exceptions` / `validators` / `masking` / `ids` / `auth` / `security` / `response_code` / `audit` 等；不要 `loguru.py`；`response_code` 只含通用/HTTP 服务级码）
-=======
-- `utils/` - **基线工具包**（见 `project_baseline.json`；含 `logger` / `custom_exceptions` / `validators` / `masking` / `ids` / `auth` / `security` / `response_code` / `audit` 等；不要 `loguru.py`）
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/SKILL.md
 - `docker/` - **基线 Docker**（`Dockerfile` + `docker-compose.yml`：app + MySQL，Redis 为 `--profile redis` 可选项）
 - `deploy/` - **基线进阶运维**（Nginx / MySQL·Redis 调优 / Prometheus·Grafana / Logstash / Supervisor / 部署脚本）
 - `api/__init__.py` - API包（导出 api_router + register_routers）
@@ -468,14 +464,11 @@ fastapi_project/
 │   ├── docker-compose.yml
 │   └── README.md
 ├── deploy/                 # 进阶运维，不进默认 compose
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md
 ├── scripts/
 │   └── export_openapi.py   # 从应用导出 docs/openapi.json 与 docs/api.md
 ├── docs/                   # 导出产物，不手改
 │   ├── openapi.json
 │   └── api.md
-=======
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/SKILL.md
 ├── repository/
 │   └── __init__.py
 ├── service/
@@ -488,10 +481,7 @@ fastapi_project/
 ├── start.py
 ├── pyproject.toml
 ├── .python-version
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md
 ├── .gitignore
-=======
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/SKILL.md
 ├── requirements.txt
 ├── .env.example
 └── .env.docker
@@ -839,19 +829,15 @@ tests/
 
 ## 资源文件结构说明
 
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md
 模板和配置在 `resources/` 下，由大模型按这些资源生成目标项目。`resources/tools/check_skill_consistency.py` 只检查本技能目录是否自洽（含增量资源完整性），不负责渲染项目。
 
-**增量相关的两个必读资源**（目标项目已存在时强制读取）：
+**增量相关的必读资源**（目标项目已存在时强制读取）：
 
 | 文件 | 作用 |
 |------|------|
 | `resources/config/incremental_change_policy.json` | 机器可读策略：4 种运行模式判定、旧结构来源优先级、字段差异维度、文件归属标记、17 类 `change_types` 的影响面与动作、手写保护、注册幂等、DDL 边界、验证与报告字段 |
 | `resources/specifications/incremental_update.md` | 执行流程：差异识别、影响面矩阵、强制同步规则、追加到手写 Service 的确认流程、注册清单、DDL 发布顺序、验证命令、变更报告模板 |
 | `resources/specifications/api_docs.md` | 接口文档：`docs/openapi.json` 供 Apifox / Apipost 导入，`docs/api.md` 给人读；按代码重新导出，不手改 |
-=======
-模板和配置在 `resources/` 下，由大模型按这些资源生成目标项目。`resources/tools/check_skill_consistency.py` 只检查本技能目录是否自洽，不负责渲染项目。
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/SKILL.md
 
 ## 重要提示
 
@@ -864,15 +850,9 @@ tests/
 7. **覆盖策略**：Repository 可覆盖；Service / 测试文件已存在则跳过；**utils / middleware / docker / deploy 为 BASELINE，已存在绝不覆盖**
 8. **异步**：使用 `AsyncSession` + `select()`
 9. **中文文档**：文档字符串、注释、API 文档使用中文
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md
 10. **安全性**：端点含异常处理；**默认不启用接口鉴权（开箱即用、无需 Token）**，如需鉴权可接入 `core.permissions`；状态字段不走通用 PUT；骨架含安全头/限流/审计中间件（默认关，配置开启）
 11. **包管理默认 uv**：首次骨架必须生成 `pyproject.toml` + `.python-version` + `.gitignore`；Python 版本取生成时本机最新稳定版（`uv python list`），模板占位符 `{{python_version}}` 必须替换，**禁止固定 3.12**；README 与收尾步骤优先 `uv sync` / `uv run`；`requirements.txt` 仅兼容
 12. **基线包**：遵守 `project_baseline.json`；含 utils、middleware、**docker（起步栈）**、**deploy（进阶运维）**、`.env.docker`、`.gitignore`
-=======
-10. **安全性**：端点含异常处理；认证按业务可选；状态字段不走通用 PUT；骨架含安全头/限流/审计中间件（默认关，配置开启）
-11. **包管理默认 uv**：首次骨架必须生成 `pyproject.toml` + `.python-version`；README 与收尾步骤优先 `uv sync` / `uv run`；`requirements.txt` 仅兼容
-12. **基线包**：遵守 `project_baseline.json`；含 utils、middleware、**docker（起步栈）**、**deploy（进阶运维）**、`.env.docker`
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/SKILL.md
 13. **🔴 资源名必须单数（最高优先级）**：文件夹 `api/v1/{resource_singular}/` 中的 `resource_singular` 等于表名原样。路由前缀使用 `route_prefix`（下划线改连字符）。两者都禁止复数。
    以下为错误 ↔ 正确对照（务必避免左侧）：
 

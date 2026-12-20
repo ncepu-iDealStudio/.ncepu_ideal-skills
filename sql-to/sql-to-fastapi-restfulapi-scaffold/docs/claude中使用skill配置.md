@@ -58,8 +58,8 @@ description 是最重要的触发因素，应该清晰描述技能的适用场�
 将此技能复制到 Claude Code 的 skills 目录：
 
 ```bash
-# 复制技能到全局目录
-cp -r sql-to-fastapi-restfulapi-scaffold ~/.claude/skills/
+# 在仓库根目录执行：复制技能到全局目录
+cp -r sql-to/sql-to-fastapi-restfulapi-scaffold ~/.claude/skills/
 ```
 
 技能会自动被 Claude 发现并根据需要激活。当你在对话中提供 SQL CREATE TABLE 语句时，Claude 会自动调用该技能生成 FastAPI 脚手架代码。
@@ -70,11 +70,8 @@ cp -r sql-to-fastapi-restfulapi-scaffold ~/.claude/skills/
 
 #### 以下是 配置项目skill的示例图文教程 ：
 ```bash
-<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/docs/claude中使用skill配置.md
-mkdir -p .claude/skills && cp -r ../../sql-to/sql-to-fastapi-restfulapi-scaffold .claude/skills/
-=======
-mkdir -p .claude/skills && cp -r ../../sql-to-fastapi-restfulapi-scaffold .claude/skills/
->>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/docs/claude中使用skill配置.md
+# 在仓库根目录执行：复制技能到当前项目的 .claude/skills/
+mkdir -p .claude/skills && cp -r sql-to/sql-to-fastapi-restfulapi-scaffold .claude/skills/
 ```
 ![alt text](images/claude-0.png)
 
