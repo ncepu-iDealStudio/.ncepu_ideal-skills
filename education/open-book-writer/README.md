@@ -169,7 +169,7 @@ Run `python scripts/project_book_writer.py <command> --help` for all options.
 
 ## Figures in the exported DOCX
 
-- ` ```mermaid ` blocks are rendered to PNG through `mmdc` into `.figure-cache/` and embedded centered; without `mmdc` the source stays as a code block and an export note is printed.
+- Mermaid code blocks are rendered to PNG through `mmdc` into `.figure-cache/` and embedded centered; without `mmdc` the source stays as a code block and an export note is printed.
 - `![caption](assets/shot.png)` embeds local screenshots, resolved against the project JSON directory and then the working directory; missing files leave a red placeholder plus a note.
 - Captions written as `*图 3-2：…*` become centered small text directly under the figure.
 

@@ -33,7 +33,7 @@
 
 | 要表达的关系 | 写法 |
 | ------------ | ---- |
-| 控制流、判断分支 | ` ```mermaid flowchart TD` |
+| 控制流、判断分支 | Mermaid 代码块，首行写 `flowchart TD` |
 | 时序、并发、协议交互 | `sequenceDiagram` |
 | 类型/模块结构、继承 | `classDiagram` |
 | 状态机、生命周期 | `stateDiagram-v2` |

@@ -1,21 +1,14 @@
 # 🎯 ncepu_ideal-skills
 
 > 由华北电力大学iDeal工作室开发管理并维护
-> 企业级技能（Skills）集合仓库 | 这是一个收集、整理、分类存放的仓库，包含工作室自己创建的与软件开发生命周期相关的技能仓库，按领域分门别类存放：
+> 企业级技能（Skills）集合仓库 | 收集、整理、分类存放工作室自建的、覆盖软件开发生命周期相关的技能，按顶层文件夹分门别类存放。
 
-![License](https://img.shields.io/badge/license-多协议-blue)
-![Go](https://img.shields.io/badge/Go-1.21%2B-00ADD8)
-![Java](https://img.shields.io/badge/Java-17%2B-007396)
-![Python](https://img.shields.io/badge/python-3.8%2B-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-v0.100%2B-orange)
-![Flask](https://img.shields.io/badge/Flask-v2.0%2B-purple)
-![SpringBoot](https://img.shields.io/badge/Spring%20Boot-2.7%2B-green)
-![uni-app x](https://img.shields.io/badge/uni--app%20x-vapor-2B6DE5)
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B)
-![iOS](https://img.shields.io/badge/iOS-SwiftUI-000000)
-![Android](https://img.shields.io/badge/Android-Compose-3DDC84)
+📂 **顶层文件夹导航**（与当前磁盘上的 14 个顶层目录一一对应；完整树形见下文「🏗️ 仓库结构」）：
 
-📝 中文
+- **技能领域（12 个目录）**：[`requirements_analysis/`](requirements_analysis/)（需求分析与设计）· [`design/`](design/)（设计与前端原型）· [`sql-to/`](sql-to/)（SQL → 后端脚手架）· [`prototype-to/`](prototype-to/)（原型 / 需求 → 应用工程）· [`go/`](go/) · [`java/`](java/) · [`security/`](security/) · [`education/`](education/)（教学、备课与写作）· [`ppt/`](ppt/) · [`research/`](research/) · [`info-research/`](info-research/) · [`others/`](others/)
+- **支撑目录（2 个）**：[`docs/`](docs/)（工具配置指南、使用文档与 `plans/`、`specs/` 设计文档）· [`test/`](test/)（手工验证原型 `prototype/` 与 SQL 生成样例说明 `sql-to-*-example/`）
+
+> 本仓库是技能集合而非单一工程，各技能的版本基线并不统一，具体以其目录内的 `SKILL.md`、`README.md` 与脚手架模板为准：如 Spring Boot 脚手架模板为 3.2.0 / Java 17、FastAPI 模板依赖 `fastapi>=0.115.0` 且 Python 版本在生成时探测本机最新稳定版写入（不固定）、Flask 模板钉 `Flask==3.0.1`，而 `info-research/last30days` 需 Python 3.12+。因此根目录不再设置统一的版本徽章。
 
 ---
 
@@ -175,7 +168,6 @@
 ```text
 ncepu_ideal-skills/
 ├── 📄 README.md                                   # 本说明（中文）
-├── 📄 README.en.md                                # 英文说明（精简版）
 ├── 📄 .gitignore                                  # 按技术栈忽略构建产物/本地环境；预留 test/*-example 快照例外
 ├── 📁 docs/                                        # 14 篇工具配置/使用/设计指南 + plans/ specs/ images/
 ├── 📁 requirements_analysis/                       # 📋 需求分析与设计（3 个技能 + spec-kit + superpowers-zh）
