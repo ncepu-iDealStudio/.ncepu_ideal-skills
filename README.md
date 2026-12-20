@@ -21,11 +21,11 @@
 
 ## ✨ 仓库定位
 
-本仓库**只做一件事**：收集、整理、分类存放并持续优化各种技能。它不承载技能在AI工具中的测试与验证，技能测试可以由用户自行，参照帮助文档在独立项目中进行。
+本仓库**只做一件事**：收集、整理、分类存放并持续优化各种技能。仓库本身**不含自动化测试套件**，`test/` 仅保存手工验证所需的原型输入与生成样例说明；技能的实际安装、运行与回归由使用者参照帮助文档在独立项目中进行。
 
 - 📁 **按领域分类**：技能按用途归入 `requirements_analysis/`、`design/`、`sql-to/`、`prototype-to/`、`go/`、`java/`、`security/`、`education/`、`ppt/`、`research/`、`info-research/`、`others/` 等目录，每个技能一个独立目录（`SKILL.md` + 资源）
-- 📚 **文档与样例分离**：工具配置指南、设计方法与 `plans/`、`specs/` 设计文档在 `docs/`；`test/prototype/` 保留一套四端静态原型页面，作为原型转工程类技能的**手工验证输入样例**（非自动化测试套件）
-- 🧪 **回归测试外置**：仓库不含自动化测试套件；技能的验证与回归测试在**独立项目**中进行，`test/prototype/` 仅提供可打开的原型样例
+- 📚 **文档与样例分离**：工具配置指南、设计方法与 `plans/`、`specs/` 设计文档在 `docs/`；`test/` 保存手工验证资料——`test/prototype/` 是一套四端静态原型页面（原型转工程类技能的输入样例），`test/sql-to-fastapi-example/` 与 `test/sql-to-springboot-example/` 是 SQL 脚手架技能的**生成样例说明快照**（各含一份 README）
+- 🧪 **回归测试外置**：仓库不含自动化测试套件；技能的安装、运行验证与回归测试在**独立项目**中进行，`test/` 仅提供可打开的原型页面与样例工程说明
 - 🔁 **无工具副本**：不再向 `.workbuddy/`、`.cursor/`、`.dsh/` 等 AI 工具目录拷贝技能副本，避免多份副本不同步
 - 🧩 **多技术栈**：覆盖需求分析、数据库设计、后端脚手架、前端原型转工程、Go / Java 工程规范、安全审计、教育写作与科研等场景
 
@@ -71,7 +71,7 @@
 | `sql-to-springboot-restfulapi-scaffold` | SQL `CREATE TABLE` → Spring Boot 分层脚手架，导出 OpenAPI 文档 | [README](sql-to/sql-to-springboot-restfulapi-scaffold/README.md) |
 | `sql-to-gin-restfulapi-scaffold` | MySQL DDL → Gin + GORM 分层脚手架 | [README](sql-to/sql-to-gin-restfulapi-scaffold/README.md) |
 
-> 这些技能消费 MySQL `CREATE TABLE`，不执行 DDL。表结构未定时先用 [`database-schema-designer`](requirements_analysis/database-schema-designer/README.md) 出脚本。
+> 这些技能消费 MySQL `CREATE TABLE`，不执行 DDL。表结构未定时先用 [`database-schema-designer`](requirements_analysis/database-schema-designer/README.md) 出脚本。生成效果可参考两份样例工程说明：[`test/sql-to-fastapi-example/`](test/sql-to-fastapi-example/README.md)（`api_security_demo`，11 张表的 FastAPI 分层脚手架）与 [`test/sql-to-springboot-example/`](test/sql-to-springboot-example/README.md)（学生选课库的 Spring Boot 工程，10 个资源）；目前目录内仅提交 README 说明快照，完整生成代码与 SQL 基线在独立回归项目中。
 
 ---
 
@@ -174,7 +174,9 @@
 
 ```text
 ncepu_ideal-skills/
-├── 📄 README.md                                   # 本说明（英文版 README.en.md 在当前工作区已删除，仍存于 git HEAD）
+├── 📄 README.md                                   # 本说明（中文）
+├── 📄 README.en.md                                # 英文说明（精简版）
+├── 📄 .gitignore                                  # 按技术栈忽略构建产物/本地环境；预留 test/*-example 快照例外
 ├── 📁 docs/                                        # 14 篇工具配置/使用/设计指南 + plans/ specs/ images/
 ├── 📁 requirements_analysis/                       # 📋 需求分析与设计（3 个技能 + spec-kit + superpowers-zh）
 │   ├── brainstorming/                              # SKILL + 规格评审提示 + 脚本 + visual-companion
@@ -237,11 +239,13 @@ ncepu_ideal-skills/
 │   ├── dsh-plugin-starter/                         # 🧩 DSH 插件起步项目生成技能
 │   ├── lieflat-less-ai-tone/                       # 🪶 中文成稿去 AI 味（CC BY-NC 4.0，商用需授权）
 │   └── patent-disclosure-skill/                    # 🇨🇳 中国专利技能合集（MIT，10 子技能：交底/申请/检索/解读/地图/审查答复等）
-├── 📁 test/                                        # 手工验证样例（非自动化测试套件）
-│   └── prototype/                                  # 双语书库产品四端静态原型：pc_web（9 页）/ wechat_app（15 页）/ app / desktop
+├── 📁 test/                                        # 手工验证资料（非自动化测试套件）
+│   ├── prototype/                                  # 双语书库产品四端静态原型：pc_web（9 页）/ wechat_app（15 页）/ app（1 页）/ desktop（1 页）
+│   ├── sql-to-fastapi-example/                     # api_security_demo 的 FastAPI 生成样例说明（仅 README 快照）
+│   └── sql-to-springboot-example/                 # 学生选课库的 Spring Boot 生成样例说明（仅 README 快照）
 ```
 
-> 说明：`test/prototype/` 是随仓库提交的**静态原型样例**（HTML/CSS/JS，无构建依赖），用于手工验证 `prototype-to-*` 等技能的输入输出；仓库**不含自动化测试套件**，也不含 `.codebuddy/`、`.agents/`、`.workbuddy/`、`.cursor/`、`.dsh/` 等工具专用技能副本。自动化回归与安装副本在独立项目/工具目录中进行。通用工作流技能以 `requirements_analysis/superpowers-zh/` 为唯一本体，按需安装到具体工具。
+> 说明：`test/prototype/` 是随仓库提交的**静态原型样例**（HTML/CSS/JS，无构建依赖），用于手工验证 `prototype-to-*` 等技能的输入输出，其下各端 `.workbuddy/` 目录为本地工具产物（已被 `.gitignore` 忽略）；`test/sql-to-fastapi-example/` 与 `test/sql-to-springboot-example/` 目前各提交了一份生成工程 README，作为 SQL 脚手架技能的产物结构与 API 样例参考，完整生成代码与 `api_security_demo-20260717.sql` 等基线在独立回归项目中（`.gitignore` 已预留样例工程文件的提交例外）。仓库**不含自动化测试套件**，也不含 `.codebuddy/`、`.agents/`、`.workbuddy/`、`.cursor/`、`.dsh/` 等工具专用技能副本。自动化回归与安装副本在独立项目/工具目录中进行。通用工作流技能以 `requirements_analysis/superpowers-zh/` 为唯一本体，按需安装到具体工具。
 
 ---
 
@@ -313,7 +317,7 @@ it-requirement-analysis（PRD / 验收标准）
 2. 📁 在对应分类目录（`requirements_analysis/`、`design/`、`sql-to/`、`prototype-to/`、`go/`、`java/`、`security/`、`education/`、`research/`、`others/`）中新建技能目录，包含 `SKILL.md`、`README.md` 及必要资源
 3. 📝 更新根 README 的技能清单与仓库结构
 4. 🔄 发起 Pull Request
-5. 🧪 自动化测试与回归项目放在独立仓库；手工验证用的原型/样例可统一放入 `test/`（现有原型样例在 `test/prototype/`），并在 PR 中说明用途，不提交构建产物与本地环境文件
+5. 🧪 自动化测试与回归项目放在独立仓库；手工验证用的原型与生成样例说明统一放入 `test/`（四端原型在 `test/prototype/`，SQL 脚手架生成样例说明在 `test/sql-to-*-example/`），并在 PR 中说明用途，不提交构建产物与本地环境文件
 
 ---
 
