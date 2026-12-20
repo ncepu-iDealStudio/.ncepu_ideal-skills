@@ -174,6 +174,7 @@
 
 ```text
 ncepu_ideal-skills/
+<<<<<<< HEAD
 ├── 📄 README.md                                   # 本说明（英文版 README.en.md 在当前工作区已删除，仍存于 git HEAD）
 ├── 📁 docs/                                        # 14 篇工具配置/使用/设计指南 + plans/ specs/ images/
 ├── 📁 requirements_analysis/                       # 📋 需求分析与设计（3 个技能 + spec-kit + superpowers-zh）
@@ -239,6 +240,67 @@ ncepu_ideal-skills/
 │   └── patent-disclosure-skill/                    # 🇨🇳 中国专利技能合集（MIT，10 子技能：交底/申请/检索/解读/地图/审查答复等）
 ├── 📁 test/                                        # 手工验证样例（非自动化测试套件）
 │   └── prototype/                                  # 双语书库产品四端静态原型：pc_web（9 页）/ wechat_app（15 页）/ app / desktop
+=======
+├── 📄 README.md                                    # 项目说明
+├── 📄 README.en.md                                 # 英文说明
+├── 📄 CODEBUDDY.md                                 # CodeBuddy 技能说明
+├── 📄 .gitignore
+├── 📁 docs/                                        # 配置指南与设计方法
+│   ├── Trea中使用skill配置.md
+│   ├── claude中使用skill配置.md
+│   ├── GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md
+│   ├── 生成企业级脚手架项目的混合SKILL设计方法.md
+│   └── images/                                     # 配置截图
+├── 📁 sql-to-fastapi-restfulapi-scaffold/          # ⚡ FastAPI 项目生成技能
+│   ├── README.md
+│   ├── SKILL.md
+│   ├── docs/                                       # 本技能的 IDE 配置说明
+│   └── resources/
+│       ├── config/
+│       ├── specifications/
+│       └── templates/
+├── 📁 sql-to-flask-restfulapi-scaffold/            # 🐍 Flask 接口项目生成技能
+│   ├── README.md
+│   ├── SKILL.md
+│   └── resources/
+│       ├── config/
+│       ├── specifications/
+│       ├── templates/
+│       ├── tools/
+│       ├── static/
+│       └── demo_output/
+├── 📁 sql-to-springboot-restfulapi-scaffold/       # ☕ Spring Boot 项目生成技能
+│   ├── README.md
+│   ├── SKILL.md
+│   └── resources/
+│       ├── config/
+│       ├── specifications/
+│       └── templates/
+├── 📁 sql-to-gin-restfulapi-scaffold/              # 🌀 Gin 接口项目生成技能
+│   ├── README.md
+│   ├── SKILL.md
+│   └── resources/
+│       ├── config/
+│       ├── specifications/
+│       ├── templates/
+│       ├── tools/
+│       ├── static/
+│       └── demo_output/
+├── 📁 .codebuddy/skills/                           # 🧠 通用技能（CodeBuddy，20 个 superpowers-zh）
+├── 📁 .agents/skills/                              # 🧠 通用技能（Agent Skills，20 个 superpowers-zh）
+├── 📁 .workbuddy/skills/                           # common-website-design、it-requirement-analysis、md-prd-to-html-prototype
+├── 📁 .cursor/skills/                              # it-requirement-analysis、prd-html-skill
+├── 📁 .dsh/skills/                                 # common-website-design、it-requirement-analysis、prd-html-skill
+└── 📁 test/                                        # 🧪 技能生成示例与样例数据
+    ├── api_security_demo-20260717.sql
+    ├── sql-to-fastapi-example/
+    ├── sql-to-flask-example/
+    ├── sql-to-gin-example/
+    ├── sql-to-springboot-example/
+    └── page-design-showcase/
+        ├── gallery/
+        └── sites/
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa
 ```
 
 > 说明：`test/prototype/` 是随仓库提交的**静态原型样例**（HTML/CSS/JS，无构建依赖），用于手工验证 `prototype-to-*` 等技能的输入输出；仓库**不含自动化测试套件**，也不含 `.codebuddy/`、`.agents/`、`.workbuddy/`、`.cursor/`、`.dsh/` 等工具专用技能副本。自动化回归与安装副本在独立项目/工具目录中进行。通用工作流技能以 `requirements_analysis/superpowers-zh/` 为唯一本体，按需安装到具体工具。

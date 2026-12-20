@@ -33,6 +33,7 @@ from utils.custom_exceptions import handle_service_exceptions
 
 
 router = APIRouter(prefix="/{{route_prefix}}", tags=["{{table_comment}}管理"])
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/resources/templates/layers/resource/resource_template.py
 
 # ===== 鉴权（默认关闭，接口开箱即用）=====
 # 本脚手架生成的 CRUD 接口默认不需要登录。若项目需要登录鉴权，可统一在 router
@@ -43,6 +44,8 @@ router = APIRouter(prefix="/{{route_prefix}}", tags=["{{table_comment}}管理"])
 #       tags=["{{table_comment}}管理"],
 #       dependencies=[Depends(get_current_active_user)],
 #   )
+=======
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/resources/templates/layers/resource/resource_template.py
 
 
 @router.get(

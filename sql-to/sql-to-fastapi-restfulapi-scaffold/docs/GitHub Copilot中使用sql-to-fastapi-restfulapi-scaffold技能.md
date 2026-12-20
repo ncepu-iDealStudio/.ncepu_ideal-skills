@@ -6,7 +6,11 @@
 
 适用目录：
 
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/docs/GitHub Copilot中使用sql-to-fastapi-restfulapi-scaffold技能.md
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/`
+=======
+- `sql-to-fastapi-restfulapi-scaffold/`
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/docs/GitHub Copilot中使用sql-to-fastapi-restfulapi-scaffold技能.md
 
 ## 2. 前置条件
 
@@ -19,6 +23,7 @@
 
 在 Copilot 对话中明确引用：
 
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/docs/GitHub Copilot中使用sql-to-fastapi-restfulapi-scaffold技能.md
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/SKILL.md`
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/README.md`
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/resources/config/naming_rules.json`
@@ -27,6 +32,16 @@
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/resources/config/status_flag_fields.json`
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/resources/specifications/coding_standards.md`
 - `sql-to/sql-to-fastapi-restfulapi-scaffold/resources/templates/`
+=======
+- `sql-to-fastapi-restfulapi-scaffold/SKILL.md`
+- `sql-to-fastapi-restfulapi-scaffold/README.md`
+- `sql-to-fastapi-restfulapi-scaffold/resources/config/naming_rules.json`
+- `sql-to-fastapi-restfulapi-scaffold/resources/config/type_mappings.json`
+- `sql-to-fastapi-restfulapi-scaffold/resources/config/project_baseline.json`
+- `sql-to-fastapi-restfulapi-scaffold/resources/config/status_flag_fields.json`
+- `sql-to-fastapi-restfulapi-scaffold/resources/specifications/coding_standards.md`
+- `sql-to-fastapi-restfulapi-scaffold/resources/templates/`
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/docs/GitHub Copilot中使用sql-to-fastapi-restfulapi-scaffold技能.md
 
 ## 4. 推荐交互
 

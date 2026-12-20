@@ -91,9 +91,13 @@ sql-to-fastapi-restfulapi-scaffold/
 │           ├── utils/              # 基线工具包（与 project_baseline 对齐）
 │           ├── middleware/         # 基线中间件：安全头 / 限流 / 审计
 │           ├── docker/             # 起步 Docker：app + MySQL（Redis 可选）
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/README.md
 │           ├── deploy/             # 进阶运维配置（Nginx/监控/日志等）
 │           └── scripts/
 │               └── export_openapi.py
+=======
+│           └── deploy/             # 进阶运维配置（Nginx/监控/日志等）
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/README.md
 ├── README.md
 └── SKILL.md
 ```
@@ -209,7 +213,10 @@ fastapi_project/
 │   └── v1/
 │       ├── __init__.py
 │       └── student/               # 文件夹用表名原样
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/README.md
 │           ├── __init__.py        # 导出 router（新表必建）
+=======
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/README.md
 │           └── studentResource.py # prefix 使用 route_prefix
 ├── middleware/
 │   ├── __init__.py
@@ -232,7 +239,10 @@ fastapi_project/
 ├── start.py
 ├── pyproject.toml
 ├── .python-version
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/README.md
 ├── .gitignore
+=======
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/README.md
 ├── requirements.txt
 ├── .env.example
 └── .env.docker
@@ -251,7 +261,10 @@ fastapi_project/
 9. **service/dependencies.py**、**api/v1/__init__.py** - 幂等追加注册 `get_*_service` / `include_router`；追加前去重，同一 SQL 连跑两次零 diff
 
 > 增量生成时 **不**覆盖 `utils/**`、`middleware/**`、`docker/**`、`deploy/**`。import 使用 `project_baseline.json` 的 `canonical_imports`。
+<<<<<<< HEAD:sql-to/sql-to-fastapi-restfulapi-scaffold/README.md
 > 以上是 `add_table`（新增表）的产物；**表结构修改**走另一套差异驱动流程，见下文「已有项目的增量更新」。
+=======
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-fastapi-restfulapi-scaffold/README.md
 
 **路由结构**：
 

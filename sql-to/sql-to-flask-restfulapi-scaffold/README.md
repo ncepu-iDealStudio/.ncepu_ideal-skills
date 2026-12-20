@@ -253,9 +253,15 @@ sql-to-flask-example/
 
 优先阅读仓库根目录 `docs/` 下文档：
 
+<<<<<<< HEAD:sql-to/sql-to-flask-restfulapi-scaffold/README.md
 1. [`docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md`](../../.docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md)
 2. [`docs/claude中使用skill配置.md`](../../.docs/claude中使用skill配置.md)
 3. [`docs/Trea中使用skill配置.md`](../../.docs/Trea中使用skill配置.md)
+=======
+1. [`docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md`](../docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md)
+2. [`docs/claude中使用skill配置.md`](../docs/claude中使用skill配置.md)
+3. [`docs/Trea中使用skill配置.md`](../docs/Trea中使用skill配置.md)
+>>>>>>> cursor/fix-fastapi-skill-surface-51aa:sql-to-flask-restfulapi-scaffold/README.md
 
 说明：
 
