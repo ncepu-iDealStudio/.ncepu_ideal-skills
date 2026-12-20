@@ -15,7 +15,7 @@
 ![iOS](https://img.shields.io/badge/iOS-SwiftUI-000000)
 ![Android](https://img.shields.io/badge/Android-Compose-3DDC84)
 
-[English](./README.en.md) | 📝 中文
+📝 中文
 
 ---
 
@@ -24,9 +24,10 @@
 本仓库**只做一件事**：收集、整理、分类存放并持续优化各种技能。它不承载技能在AI工具中的测试与验证，技能测试可以由用户自行，参照帮助文档在独立项目中进行。
 
 - 📁 **按领域分类**：技能按用途归入 `requirements_analysis/`、`design/`、`sql-to/`、`prototype-to/`、`go/`、`java/`、`security/`、`education/`、`ppt/`、`research/`、`info-research/`、`others/` 等目录，每个技能一个独立目录（`SKILL.md` + 资源）
-- 🧪 **测试外置**：本仓库不含测试目录与样例产物；技能的验证与回归测试在**独立项目**中进行
+- 📚 **文档与样例分离**：工具配置指南、设计方法与 `plans/`、`specs/` 设计文档在 `docs/`；`test/prototype/` 保留一套四端静态原型页面，作为原型转工程类技能的**手工验证输入样例**（非自动化测试套件）
+- 🧪 **回归测试外置**：仓库不含自动化测试套件；技能的验证与回归测试在**独立项目**中进行，`test/prototype/` 仅提供可打开的原型样例
 - 🔁 **无工具副本**：不再向 `.workbuddy/`、`.cursor/`、`.dsh/` 等 AI 工具目录拷贝技能副本，避免多份副本不同步
-- 🧩 **多技术栈**：覆盖需求分析、数据库设计、后端脚手架、前端原型转工程、Go / Java 工程规范、安全审计与科研等场景
+- 🧩 **多技术栈**：覆盖需求分析、数据库设计、后端脚手架、前端原型转工程、Go / Java 工程规范、安全审计、教育写作与科研等场景
 
 ---
 
@@ -124,14 +125,16 @@
 
 ---
 
-### 🎓 教学（[`education/`](education/README.md)）
+### 🎓 教学与写作（[`education/`](education/README.md)，6 个技能）
 
 | 技能 | 说明 | 文档 |
 | --- | --- | --- |
-| `lesson-prep-assistant`（备课辅助助手） | 计算机专业教师备课技能：输入知识点 + 教学目标 → 先出教学内容提纲供审阅，确认后再生成按五段认知逻辑（是什么/为什么/发展历程/应用现状/如何开始使用）展开的 Markdown 讲义 + 可运行示例代码 + 配图，成品为可在 VSCode 中打开自学的材料包（原创） | [SKILL.md](education/lesson-prep-assistant/SKILL.md) · [中文导读](education/lesson-prep-assistant/README.md) |
+| `lesson-prep-assistant`（备课辅助助手） | 计算机专业教师备课技能：输入知识点 + 教学目标 → 先出教学内容提纲供审阅，确认后再按**灵活学习路径**（问题/效果 → 最小实验 → 解释 → 修改比较 → 原理边界 → 独立任务，不固定段式与顺序）生成 Markdown 讲义、带**运行契约**并实测的示例代码与配图，成品为可在 VSCode 中打开自学的材料包（原创） | [SKILL.md](education/lesson-prep-assistant/SKILL.md) · [中文导读](education/lesson-prep-assistant/README.md) |
 | `teaching-pptx` | 教学知识点 → 逐页提纲 → 教师确认 → 可编辑的 16:9 PPTX 与演讲者备注 | [SKILL.md](education/teaching-pptx/SKILL.md) · [使用指南](education/teaching-pptx/README.md) |
-| `prepkit` | 信息学竞赛备课与课堂质量参照 | [SKILL.md](education/prepkit/SKILL.md) |
-| `TeachAnyHE` | 高校互动课件、仿真与知识图谱 | [中文导读](education/TeachAnyHE/README.md) |
+| `prepkit` | 信息学竞赛备课与课堂质量参照（ADDIE 思考框架，非固定流程） | [SKILL.md](education/prepkit/SKILL.md) |
+| `TeachAnyHE` | 高校互动课件、仿真与知识图谱（AGPL-3.0） | [中文导读](education/TeachAnyHE/README.md) |
+| `textbook-writer` | 教材/技术图书写作套件（MIT）：单入口 `SKILL.md` 路由 6 个模块，教学设计 → 大纲 → 逐章写作（习题答案必验）→ 审校导出 Word；内置计算机学科档案与代码/图示体例，支持断点续写 | [SKILL.md](education/textbook-writer/SKILL.md) · [中文导读](education/textbook-writer/README.md) |
+| `open-book-writer` | 已有 Word/结构化大纲 → 可续写 JSON 工程 + 排版 A4 DOCX 书稿；CLI 批量生成（DeepSeek 兼容 API，无 Key 可由宿主模型直写），`computer-science` profile 适配可运行代码与 Mermaid 图导出（MIT） | [SKILL.md](education/open-book-writer/SKILL.md) · [中文导读](education/open-book-writer/README.zh-CN.md) |
 
 ---
 
@@ -140,6 +143,7 @@
 | 技能 | 说明 | 文档 |
 | --- | --- | --- |
 | `dsh-plugin-starter`（`others/`） | 一句话需求或插件原型 → DSH 插件起步项目，四类插件 + 内置开发者指南 | [README](others/dsh-plugin-starter/README.md) |
+| `lieflat-less-ai-tone`（`others/`） | 中文成稿「去 AI 味」：脚本层 90 项指标 + 语义层判读的三层检测，先出带指标与例句的分级报告，用户确认后最小改写并复测（CC BY-NC 4.0，商用需购买授权） | [SKILL.md](others/lieflat-less-ai-tone/SKILL.md) · [中文导读](others/README.md) |
 | `patent-disclosure-skill`（`others/`） | 中国专利技能合集（MIT，10 个子技能）：挖点/交底书、申请文件四件套、案卷会稿、专利蒸馏、著录与海外检索、通俗解读、权要对照表、专利地图、审查答复、政策简报；根 SKILL.md 路由 + 须点名门禁 | [中文导读](others/patent-disclosure-skill/README.zh-CN.md) · [PROVENANCE](others/patent-disclosure-skill/references/PROVENANCE.md) |
 | `last30days`（`info-research/`） | 全网信息调研：拉取 Reddit/X/YouTube/HN/Polymarket/小红书等最近 30 天帖文与互动，综合生成带引用的调研报告 | [SKILL.md](info-research/last30days/SKILL.md) |
 | `gorden-ppt-skill`（`ppt/`） | 21 套中文 PPTX 模板 + python-pptx 非破坏性纯文字编辑：工作汇报、述职竞聘、教学课件、商务提案、数据可视化等成品 PPT | [SKILL.md](ppt/gorden-ppt-skill/SKILL.md) |
@@ -170,8 +174,8 @@
 
 ```text
 ncepu_ideal-skills/
-├── 📄 README.md / README.en.md / CODEBUDDY.md
-├── 📁 docs/                                        # 配置指南 + 设计方法 + plans/ specs/ images/
+├── 📄 README.md                                   # 本说明（英文版 README.en.md 在当前工作区已删除，仍存于 git HEAD）
+├── 📁 docs/                                        # 14 篇工具配置/使用/设计指南 + plans/ specs/ images/
 ├── 📁 requirements_analysis/                       # 📋 需求分析与设计（3 个技能 + spec-kit + superpowers-zh）
 │   ├── brainstorming/                              # SKILL + 规格评审提示 + 脚本 + visual-companion
 │   ├── it-requirement-analysis/                    # SKILL + references/（PRD / 用户故事 / 流程分析）
@@ -210,11 +214,13 @@ ncepu_ideal-skills/
 │   ├── fastapi-api-security-authentication/ / go-security-audit/
 │   ├── golang-continuous-integration/ / security-audit/
 │   └── spring-boot-testing/ / spring-security/
-├── 📁 education/                                   # 🎓 备课与课件制作
-│   ├── lesson-prep-assistant/                      # 自学讲义与材料包
+├── 📁 education/                                   # 🎓 教学、备课、课件与教材写作（6 个技能，索引见 education/README.md）
+│   ├── lesson-prep-assistant/                      # 自学讲义与可运行材料包（灵活学习路径 + 运行契约）
 │   ├── teaching-pptx/                             # 审批逐页提纲后生成教学 PPTX
 │   ├── prepkit/                                   # 竞赛备课框架
-│   └── TeachAnyHE/                                # 高校互动课件
+│   ├── TeachAnyHE/                                # 高校互动课件、仿真与知识图谱（AGPL-3.0）
+│   ├── textbook-writer/                           # 教材/图书写作套件：单入口路由 6 模块（MIT）
+│   └── open-book-writer/                          # CLI 驱动写书：Word 大纲导入/批量生成/DOCX 导出（MIT）
 ├── 📁 research/
 │   ├── best-paper-writing/                         # 🏆 最佳论文风格写作（CC BY 4.0，含 CVPR 模板与语料）
 │   ├── agentero-skills/                            # 🖥️ Agentero 技能精选 2 项（MIT：中英文精读/写作规范，已独立化改造）
@@ -227,12 +233,15 @@ ncepu_ideal-skills/
 │   └── last30days/                                 # 🗞️ 最近 30 天全网舆情调研（MIT，自带 Python 引擎）
 ├── 📁 ppt/                                         # 📊 PPT 生成（1 个技能）
 │   └── gorden-ppt-skill/                           # 🎨 21 套中文模板 PPT 生成（代码 MIT / 模板非商业）
-├── 📁 others/
+├── 📁 others/                                      # 索引见 others/README.md（3 个技能包、12 个技能）
 │   ├── dsh-plugin-starter/                         # 🧩 DSH 插件起步项目生成技能
+│   ├── lieflat-less-ai-tone/                       # 🪶 中文成稿去 AI 味（CC BY-NC 4.0，商用需授权）
 │   └── patent-disclosure-skill/                    # 🇨🇳 中国专利技能合集（MIT，10 子技能：交底/申请/检索/解读/地图/审查答复等）
+├── 📁 test/                                        # 手工验证样例（非自动化测试套件）
+│   └── prototype/                                  # 双语书库产品四端静态原型：pc_web（9 页）/ wechat_app（15 页）/ app / desktop
 ```
 
-> 说明：仓库中**不含** `test/` 样例目录，也不含 `.codebuddy/`、`.agents/`、`.workbuddy/`、`.cursor/`、`.dsh/` 等工具专用技能副本。这些测试与安装副本已移出本仓库，验证工作在独立项目中进行。通用工作流技能以 `requirements_analysis/superpowers-zh/` 为唯一本体，按需安装到具体工具。
+> 说明：`test/prototype/` 是随仓库提交的**静态原型样例**（HTML/CSS/JS，无构建依赖），用于手工验证 `prototype-to-*` 等技能的输入输出；仓库**不含自动化测试套件**，也不含 `.codebuddy/`、`.agents/`、`.workbuddy/`、`.cursor/`、`.dsh/` 等工具专用技能副本。自动化回归与安装副本在独立项目/工具目录中进行。通用工作流技能以 `requirements_analysis/superpowers-zh/` 为唯一本体，按需安装到具体工具。
 
 ---
 
@@ -244,15 +253,22 @@ ncepu_ideal-skills/
 
 | 🤖 AI 工具 | 📚 配置文档 |
 | ----------- | ----------- |
-| 🚀 **Trae IDE** | [配置指南](.docs/Trea中使用skill配置.md) |
-| 💻 **Claude Code** | [配置指南](.docs/claude中使用skill配置.md) |
-| ⚡ **GitHub Copilot** | [配置指南](.docs/GitHub%20Copilot中使用sql-to-flask-restfulapi-scaffold技能.md) |
-| 🧩 **CodeBuddy** | [配置指南](.docs/CodeBuddy中使用skill配置.md) · [Taro 技能指南](.docs/在Codebuddy插件中使用prototype-to-taro-app技能指南.md) |
-| 🛠️ **WorkBuddy** | [科研技能集指南](.docs/如何在workbuddy中使用科研技能集supervisor-skills.md) · [research-weave 指南](.docs/如何在workbuddy中使用科学研究技能research-weave.md) |
-| 🧠 **DSH + Superpowers** | [需求分析教程](.docs/dsh中使用superpowers技能.md) |
-| 🧠 **Cursor + Superpowers** | [需求分析教程](.docs/如何在cursor中使用Superpowers技能进行项目的需求分析.md) |
+| 🚀 **Trae IDE** | [配置指南](docs/Trea中使用skill配置.md) |
+| 💻 **Claude Code** | [配置指南](docs/claude中使用skill配置.md) |
+| ⚡ **GitHub Copilot** | [配置指南](<docs/GitHub Copilot中使用sql-to-flask-restfulapi-scaffold技能.md>) |
+| 🧩 **CodeBuddy** | [配置指南](docs/CodeBuddy中使用skill配置.md) · [Taro 技能指南](docs/在Codebuddy插件中使用prototype-to-taro-app技能指南.md) |
+| 🛠️ **WorkBuddy** | [科研技能集指南](docs/如何在workbuddy中使用科研技能集supervisor-skills.md) · [research-weave 指南](docs/如何在workbuddy中使用科学研究技能research-weave.md) · [原型转应用指南](docs/workbuddy中使用原型转应用技能.md) |
+| 🧩 **CodeBuddy 补充** | [database-schema-designer 指南](docs/如何在Codebuddy中使用database-schema-designer技能.md) |
+| 🧠 **DSH + Superpowers** | [需求分析教程](docs/dsh中使用superpowers技能.md) · [DSH 插件开发指南](docs/使用dsh-plugin-starter技能开发DSH插件.md) |
+| 🧠 **Cursor + Superpowers** | [需求分析教程](docs/如何在cursor中使用Superpowers技能进行项目的需求分析.md) |
 
-> 📝 更多说明见 `.docs/`（含 `plans/` 与 `specs/` 设计文档）。加载时直接指向本仓库对应技能目录，不再复制到工具目录形成副本。
+其他使用与设计文档：
+
+- [使用 modern-web-guidance 技能编写现代 Web 前端指南](docs/使用modern-web-guidance技能编写现代Web前端指南.md)
+- [生成企业级脚手架项目的混合 SKILL 设计方法](docs/生成企业级脚手架项目的混合SKILL设计方法.md)
+- 设计过程文档：[`docs/plans/`](docs/plans/) 与 [`docs/specs/`](docs/specs/)；配图存于 [`docs/images/`](docs/images/)
+
+> 📝 `docs/` 共 14 篇中文指南。加载技能时直接指向本仓库对应技能目录，不再复制到工具目录形成副本。
 
 ---
 
@@ -297,10 +313,18 @@ it-requirement-analysis（PRD / 验收标准）
 2. 📁 在对应分类目录（`requirements_analysis/`、`design/`、`sql-to/`、`prototype-to/`、`go/`、`java/`、`security/`、`education/`、`research/`、`others/`）中新建技能目录，包含 `SKILL.md`、`README.md` 及必要资源
 3. 📝 更新根 README 的技能清单与仓库结构
 4. 🔄 发起 Pull Request
-5. 🧪 技能测试与回归请在独立测试项目中进行，不要在本仓库添加测试目录或样例产物
+5. 🧪 自动化测试与回归项目放在独立仓库；手工验证用的原型/样例可统一放入 `test/`（现有原型样例在 `test/prototype/`），并在 PR 中说明用途，不提交构建产物与本地环境文件
 
 ---
 
 ## 📄 许可证
 
-仓库根目录未声明统一许可证文件；各技能自带其许可（`database-schema-designer`、`security-audit`、`huashu-design` 等为 MIT，`modern-web-guidance` 见 `ATTRIBUTION.md`）。`research/supervisor-skills` 为 **CC BY-NC-SA 4.0**，`research/academic-research-skills` 为 **CC BY-NC 4.0**，二者都不受 MIT 覆盖。对外分发前请核对每个技能的许可声明。
+仓库根目录未声明统一许可证文件；各技能自带其许可（`database-schema-designer`、`security-audit`、`huashu-design`、`education/textbook-writer`、`education/open-book-writer`、`others/patent-disclosure-skill` 等为 MIT，`modern-web-guidance` 见 `ATTRIBUTION.md`）。以下技能**不受 MIT 覆盖**，商用或再分发前需特别注意：
+
+- `research/supervisor-skills`：**CC BY-NC-SA 4.0**（非商业 + 相同方式共享）
+- `research/academic-research-skills`：**CC BY-NC 4.0**（非商业、需署名）
+- `others/lieflat-less-ai-tone`：**CC BY-NC 4.0**，商业写作、客户交付或产品集成须在 [lieflat.work](https://lieflat.work/skills/less-ai-tone/) 购买授权
+- `education/TeachAnyHE`：**AGPL-3.0**（强 copyleft，网络服务也触发开源义务）
+- `education/prepkit`、`others/dsh-plugin-starter` 未随附许可证文件，再分发前需按其 README/PROVENANCE 核对上游许可
+
+对外分发前请逐个核对技能目录内的 `LICENSE`、`NOTICE` 与 `references/PROVENANCE.md`。
