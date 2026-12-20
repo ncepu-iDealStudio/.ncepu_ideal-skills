@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上传加工 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">上传外文图书，加工成双语对照版</div>
+  <div class="page-sub">先确认书库里没有现成版本：书库下载只要 <strong>5 积分 / 本</strong>，自己加工需 <strong>10 积分 / 本</strong>（BR-24 / BR-25）。</div>
+
+  <div class="card">
+    <div class="muted">📌 建议先到 <a href="index.html">双语书库</a> 按语言对与难度搜一下；没有再上传。原型为模拟加工，不产生真实文件。</div>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop" onclick="document.getElementById('fileInput').click()">
+      <div class="ico">📥</div>
+      <h3>点击选择图书文件，或拖拽到此处</h3>
+      <div class="muted">支持多文件批量上传 · PDF / DOCX / EPUB / TXT / MD / HTML · 自动识别源语言 · 段落级双语对照</div>
+    </div>
+    <input type="file" id="fileInput" multiple style="display:none" onchange="onFiles(this.files)">
+    <div id="fileList"></div>
+    <div class="cost-line">
+      <div>
+        <div class="muted" id="costHint">待加工 0 本 · 10 积分 / 本</div>
+        <div style="font-size:13px" id="balanceHint">注册赠送 10 积分 · 当前余额 — 积分</div>
+      </div>
+      <div><strong id="costNum">0 积分</strong>
+        <button class="btn btn-primary" style="margin-left:14px" id="startBtn" onclick="startProcess()" disabled>开始加工</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="lastTask" hidden><h2>最近一次加工任务</h2><div id="lastTaskBody"></div></div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+var pendingFiles = [];
+
+function fsize(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+
+function render() {
+  document.getElementById('fileList').innerHTML = pendingFiles.length
+    ? pendingFiles.map(function (f, i) {
+        return '<div class="file-row"><span>📄 ' + esc(f.name) + ' <span class="muted">' + f.size + '</span></span>' +
+          '<button class="btn btn-ghost" onclick="removeFile(' + i + ')">移除</button></div>';
+      }).join('')
+    : '<div class="muted" style="margin-top:14px">尚未选择文件。支持 PDF / DOCX / EPUB / TXT / MD / HTML 批量上传。</div>';
+
+  var cost = pendingFiles.length * RULES.processCost;
+  document.getElementById('costHint').textContent = '待加工 ' + pendingFiles.length + ' 本 · ' + RULES.processCost + ' 积分 / 本';
+  document.getElementById('balanceHint').textContent = '注册赠送 ' + RULES.newUserGift +
+    ' 积分 · 当前余额 ' + (PCDB.isLoggedIn() ? PCDB.getCredits() : '—') + ' 积分';
+  document.getElementById('costNum').textContent = cost + ' 积分';
+  document.getElementById('startBtn').disabled = pendingFiles.length === 0;
+
+  var h = PCDB.getHistory()[0];
+  document.getElementById('lastTask').hidden = !h;
+  if (h) document.getElementById('lastTaskBody').innerHTML =
+    '<div class="kv"><span>任务</span><span>' + esc(h.name) + '（' + h.count + ' 本）</span></div>' +
+    '<div class="kv"><span>扣分</span><span>-' + h.cost + ' 积分</span></div>' +
+    '<div class="kv"><span>流水号</span><span>' + esc(h.refId) + '</span></div>' +
+    '<div class="kv"><span>提交时间</span><span>' + h.time + '</span></div>';
+}
+
+function onFiles(fl) {
+  for (var i = 0; i < fl.length; i++) {
+    var dup = pendingFiles.some(function (x) { return x.name === fl[i].name && x.size === fsize(fl[i].size); });
+    if (!dup) pendingFiles.push({ name: fl[i].name, size: fsize(fl[i].size) });
+  }
+  render();
+}
+function removeFile(i) { pendingFiles.splice(i, 1); render(); }
+
+function startProcess() {
+  if (!pendingFiles.length) return;
+  if (!PCB.requireSession('提交图书加工任务')) return;
+  var cost = pendingFiles.length * RULES.processCost;
+  if (PCDB.getCredits() < cost) {
+    PCB.toast('积分不足：本次需 ' + cost + ' 积分');
+    setTimeout(function () { location.href = 'wallet.html'; }, 700);
+    return;
+  }
+  var refId = 'TASK_' + Date.now();
+  if (!PCDB.consumeCredits(cost, refId, '加工消耗：' + pendingFiles.length + ' 本')) {
+    PCB.toast('积分扣除失败'); return;
+  }
+  PCDB.addHistory({ name: '批量加工任务', count: pendingFiles.length, cost: cost,
+    time: fmtTime(new Date()), refId: refId, status: 'done' });
+  var n = pendingFiles.length;
+  pendingFiles = [];
+  PCB.refreshHeader(); render();
+  PCB.toast('已提交 ' + n + ' 本加工任务，扣除 ' + cost + ' 积分（原型模拟）');
+}
+
+function bindDrop() {
+  var d = document.getElementById('drop');
+  d.addEventListener('dragover', function (e) { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', function () { d.classList.remove('over'); });
+  d.addEventListener('drop', function (e) {
+    e.preventDefault(); d.classList.remove('over'); onFiles(e.dataTransfer.files);
+  });
+}
+
+PCB.init('upload');
+render();
+bindDrop();
+</script>
+</body>
+</html>

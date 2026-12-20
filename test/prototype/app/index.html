@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>双语图书制作工具 - 全页面设计</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        /* 页面切换器 */
+        .switcher {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background: white;
+            border-radius: 999px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 6px;
+            display: flex;
+            gap: 4px;
+        }
+        .switcher button {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .switcher button.active {
+            background: #7c3aed;
+            color: white;
+            font-weight: 700;
+        }
+
+        /* 手机外框 */
+        .phone {
+            position: relative;
+            width: 375px;
+            height: 812px;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+            overflow: hidden;
+            border: 8px solid #1f2937;
+            margin-top: 48px;
+        }
+
+        /* 刘海 */
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 34px;
+            background: #1f2937;
+            border-radius: 0 0 20px 20px;
+            z-index: 50;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            position: relative;
+            z-index: 40;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+        }
+        .status-icons {
+            display: flex;
+            gap: 4px;
+        }
+        .status-icons svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* 通用工具 */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .flex-1 { flex: 1; }
+        .gap-1 { gap: 4px; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* 颜色 */
+        .bg-purple-gradient {
+            background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+        }
+        .bg-soft-gradient {
+            background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 60%);
+        }
+        .text-purple { color: #7c3aed; }
+        .text-purple-light { color: #c4b5fd; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-900 { color: #111827; }
+        .text-white { color: white; }
+        .text-amber { color: #d97706; }
+        .text-amber-700 { color: #b45309; }
+        .text-red { color: #ef4444; }
+        .text-gradient {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 字体 */
+        .text-xs { font-size: 12px; }
+        .text-11 { font-size: 11px; }
+        .text-sm { font-size: 14px; }
+        .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 20px; }
+        .text-2xl { font-size: 24px; }
+        .text-3xl { font-size: 30px; }
+        .font-medium { font-weight: 500; }
+        .font-bold { font-weight: 700; }
+        .font-black { font-weight: 900; }
+
+        /* 间距 */
+        .p-2 { padding: 8px; }
+        .p-3 { padding: 12px; }
+        .p-4 { padding: 16px; }
+        .p-5 { padding: 20px; }
+        .p-6 { padding: 24px; }
+        .p-8 { padding: 32px; }
+        .px-3 { padding-left: 12px; padding-right: 12px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .px-5 { padding-left: 20px; padding-right: 20px; }
+        .px-8 { padding-left: 32px; padding-right: 32px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-2_5 { padding-top: 10px; padding-bottom: 10px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .py-3_5 { padding-top: 14px; padding-bottom: 14px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-5 { margin-top: 20px; }
+        .mt-6 { margin-top: 24px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-1_5 { margin-bottom: 6px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-2_5 { margin-bottom: 10px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-5 { margin-bottom: 20px; }
+        .mx-4 { margin-left: 16px; margin-right: 16px; }
+        .my-6 { margin-top: 24px; margin-bottom: 24px; }
+        .mr-1 { margin-right: 4px; }
+        .ml-1 { margin-left: 4px; }
+        .ml-auto { margin-left: auto; }
+
+        /* 圆角 */
+        .rounded-full { border-radius: 9999px; }
+        .rounded-lg { border-radius: 8px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-2xl { border-radius: 16px; }
+        .rounded-3xl { border-radius: 24px; }
+
+        /* 阴影 */
+        .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .shadow-md { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .shadow-lg { box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+        .shadow-purple { box-shadow: 0 10px 30px rgba(124,58,237,0.25); }
+
+        /* 边框 */
+        .border { border: 1px solid #f3f4f6; }
+        .border-gray { border-color: #f3f4f6; }
+        .border-indigo { border-color: #e0e7ff; }
+        .border-amber { border-color: #fde68a; }
+        .border-dashed { border-style: dashed; border-color: #e5e7eb; }
+        .border-r { border-right: 1px solid #f3f4f6; }
+        .border-b { border-bottom: 1px solid #f9fafb; }
+        .border-t { border-top: 1px solid #f3f4f6; }
+        .border-2 { border-width: 2px; }
+        .border-purple { border-color: #8b5cf6; }
+
+        /* 背景 */
+        .bg-white { background: white; }
+        .bg-gray-50 { background: #f9fafb; }
+        .bg-gray-100 { background: #f3f4f6; }
+        .bg-gray-200 { background: #e5e7eb; }
+        .bg-indigo-50 { background: #eef2ff; }
+        .bg-indigo-100 { background: #e0e7ff; }
+        .bg-indigo-600 { background: #7c3aed; }
+        .bg-amber-50 { background: #fffbeb; }
+        .bg-amber-100 { background: #fef3c7; }
+        .bg-purple-50 { background: #f5f3ff; }
+        .bg-pink-50 { background: #fdf2f8; }
+        .bg-white-20 { background: rgba(255,255,255,0.2); }
+
+        /* 尺寸 */
+        .w-4 { width: 16px; }
+        .w-5 { width: 20px; }
+        .w-6 { width: 24px; }
+        .w-7 { width: 28px; }
+        .w-8 { width: 32px; }
+        .w-10 { width: 40px; }
+        .w-12 { width: 48px; }
+        .w-14 { width: 56px; }
+        .w-16 { width: 64px; }
+        .w-32 { width: 128px; }
+        .w-40 { width: 160px; }
+        .w-48 { width: 192px; }
+        .h-0_5 { height: 2px; }
+        .h-1 { height: 4px; }
+        .h-4 { height: 16px; }
+        .h-5 { height: 20px; }
+        .h-6 { height: 24px; }
+        .h-7 { height: 28px; }
+        .h-8 { height: 32px; }
+        .h-10 { height: 40px; }
+        .h-12 { height: 48px; }
+        .h-14 { height: 56px; }
+        .h-16 { height: 64px; }
+        .h-28 { height: 112px; }
+        .h-40 { height: 160px; }
+
+        /* 溢出 */
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 定位 */
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .top-0 { top: 0; }
+        .top-2 { top: 8px; }
+        .top-8 { top: 32px; }
+        .right-4 { right: 16px; }
+        .bottom-0 { bottom: 0; }
+        .left-0 { left: 0; }
+        .left-1_2 { left: 50%; }
+        .-translate-x-1_2 { transform: translateX(-50%); }
+        .z-10 { z-index: 10; }
+        .z-30 { z-index: 30; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+
+        /* 装饰 */
+        .blur-2xl { filter: blur(40px); }
+        .rounded-b-20 { border-radius: 0 0 20px 20px; }
+        .opacity-90 { opacity: 0.9; }
+
+        /* 按钮 */
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(124,58,237,0.25);
+        }
+        .btn-white {
+            background: white;
+            color: #7c3aed;
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn-disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            width: 100%;
+        }
+        .btn-small {
+            background: #eef2ff;
+            color: #7c3aed;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-pay {
+            background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(124,58,237,0.25);
+        }
+
+        .card-hover {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .card-hover:active { transform: scale(0.98); }
+
+        /* 上传区 */
+        .upload-zone {
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' stroke='%23A78BFAFF' stroke-width='2' stroke-dasharray='10%2c 8' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+            background-color: #fafaff;
+        }
+
+        /* 页面切换动画 */
+        .page { display: none; animation: fadeIn 0.25s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 内容区高度 */
+        .content-area {
+            height: calc(100% - 120px);
+            overflow-y: auto;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #f3f4f6;
+            padding: 8px 0 6px;
+            z-index: 40;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            color: #9ca3af;
+            flex: 1;
+        }
+        .tab-item.active { color: #7c3aed; }
+        .tab-item svg { width: 24px; height: 24px; }
+        .tab-center-flat {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(124,58,237,0.3);
+        }
+        .tab-center-flat svg { width: 16px; height: 16px; color: white; }
+
+        /* 底部固定操作栏（贴在 Tab Bar 上方） */
+        .bottom-action {
+            position: absolute;
+            bottom: 81px;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #f3f4f6;
+            padding: 10px 16px;
+            z-index: 35;
+        }
+        .has-bottom-action { padding-bottom: 70px; }
+
+        /* 流程线 */
+        .process-line {
+            width: 24px;
+            height: 2px;
+            background: #e0e7ff;
+            border-radius: 999px;
+        }
+        .process-line.active { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+
+        /* Home indicator */
+        .home-indicator {
+            width: 128px;
+            height: 4px;
+            background: #d1d5db;
+            border-radius: 999px;
+            margin: 8px auto;
+        }
+
+        /* 选中态套餐 */
+        .plan-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f3f4f6;
+            position: relative;
+        }
+        .plan-card.selected {
+            border: 2px solid #8b5cf6;
+        }
+        .plan-badge {
+            position: absolute;
+            top: -10px;
+            right: 16px;
+            background: #7c3aed;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .radio-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #7c3aed;
+        }
+
+        /* v2.2 注册 / 登录视觉稿（静态，仅示意，无交互逻辑） */
+        .tpl-form-card {
+            background: #fff; border-radius: 20px; padding: 18px;
+            border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .tpl-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin: 14px 0 6px; }
+        .tpl-label:first-child { margin-top: 0; }
+        .tpl-input {
+            width: 100%; padding: 11px 14px; border: 1px solid #e5e7eb; border-radius: 12px;
+            font-size: 13px; outline: none; background: #fff; color: #111827;
+        }
+        .tpl-input:focus { border-color: #7c3aed; }
+        .tpl-check { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #6b7280; margin-top: 14px; }
+        .tpl-switcher { display: flex; gap: 16px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; }
+        .tpl-switcher span { padding-bottom: 8px; font-size: 12px; color: #9ca3af; }
+        .tpl-switcher span.on { color: #7c3aed; font-weight: 700; border-bottom: 2px solid #7c3aed; margin-bottom: -1px; }
+        /* ========== v2.3~v2.4 双语书库视觉 ========== */
+        .tpl-search { width: 100%; border: 1px solid #e5e7eb; border-radius: 14px; padding: 10px 14px; font-size: 13px; outline: none; background: #fff; color: #111827; }
+        .tpl-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+        .tpl-chips::-webkit-scrollbar { display: none; }
+        .tpl-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; font-size: 11px; color: #6b7280; }
+        .tpl-chip.active { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 700; }
+        .tpl-compare { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: #eef2ff; border: 1px solid #e0e7ff; border-radius: 14px; padding: 10px 12px; font-size: 11px; color: #4b5563; flex-wrap: wrap; }
+        .tpl-compare strong { color: #7c3aed; }
+        .tpl-book { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #f3f4f6; border-radius: 16px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+        .tpl-cover { width: 56px; height: 76px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+        .tpl-book-info { flex: 1; min-width: 0; }
+        .tpl-book-title { font-size: 13px; font-weight: 700; color: #111827; }
+        .tpl-price { font-size: 12px; font-weight: 700; color: #7c3aed; }
+        .tpl-sample { background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+        .tpl-sample .en { font-size: 11px; color: #111827; line-height: 1.6; }
+        .tpl-sample .zh { font-size: 11px; color: #6b7280; line-height: 1.6; margin-top: 4px; }
+        .tpl-free { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #ecfdf5; color: #059669; font-size: 10px; font-weight: 700; }
+        /* ========== v2.4 语言对分类 + 难度分级视觉（SCR-021） ========== */
+        .tpl-pair-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+        .tpl-pair-tabs::-webkit-scrollbar { display: none; }
+        .tpl-pair-tab { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; font-size: 11px; color: #6b7280; }
+        .tpl-pair-tab.active { background: #4f46e5; border-color: #4f46e5; color: #fff; font-weight: 700; }
+        .tpl-pair-tab .n { font-size: 10px; opacity: .75; margin-left: 2px; }
+        .tpl-level-bar { display: flex; gap: 8px; align-items: center; }
+        .tpl-level-label { font-size: 11px; color: #9ca3af; flex-shrink: 0; }
+        .tpl-level-chip { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; font-size: 11px; color: #6b7280; }
+        .tpl-level-chip.active { border-color: #7c3aed; color: #7c3aed; font-weight: 700; background: #f5f3ff; }
+        .tpl-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .tpl-badge-pair { padding: 2px 8px; border-radius: 8px; background: #eef2fe; color: #4f46e5; font-size: 10px; font-weight: 600; }
+        .tpl-badge-level { padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+        .lv-初级 { background: #e1f5ee; color: #0f6e56; }
+        .lv-中级 { background: #faeeda; color: #854f0b; }
+        .lv-高级 { background: #fcebeb; color: #a32d2d; }
+        .tpl-section-head { display: flex; gap: 8px; align-items: center; margin: 14px 0 8px; flex-wrap: wrap; }
+        .tpl-section-head:first-child { margin-top: 0; }
+        .tpl-section-head .cnt { font-size: 11px; color: #9ca3af; margin-left: auto; }
+        .tpl-level-note { font-size: 10px; color: #9ca3af; }
+    </style>
+</head>
+<body>
+
+    <!-- 页面切换器 -->
+    <div class="switcher">
+        <button onclick="showPage('home')" id="nav-home" class="active">首页</button>
+        <button onclick="showPage('library')" id="nav-library">书库</button>
+        <button onclick="showPage('book')" id="nav-book">详情</button>
+        <button onclick="showPage('shelf')" id="nav-shelf">书架</button>
+        <button onclick="showPage('translate')" id="nav-translate">翻译</button>
+        <button onclick="showPage('profile')" id="nav-profile">我的</button>
+        <button onclick="showPage('recharge')" id="nav-recharge">充值</button>
+        <button onclick="showPage('register')" id="nav-register">注册</button>
+    </div>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+        
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 首页 ==================== -->
+        <div id="page-home" class="page active content-area no-scrollbar">
+            
+            <!-- Hero 区 -->
+            <div class="mx-4 mt-2 rounded-3xl bg-purple-gradient p-6 text-white relative overflow-hidden shadow-lg">
+                <div class="absolute top-8 right-8 w-32 h-32 bg-white-20 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white-20 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-white-20 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+                        </div>
+                        <span class="text-sm font-medium opacity-90">早上好，阅读者</span>
+                    </div>
+                    <h1 class="text-2xl font-black leading-tight mb-2">双语图书<br>制作工具</h1>
+                    <p class="text-sm text-purple-light mb-5">外语图书一键翻译 · 双语对照阅读</p>
+                    <button onclick="showPage('translate')" class="btn-white flex items-center justify-center gap-2 card-hover">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        开始翻译
+                    </button>
+                    <button onclick="showPage('library')" style="margin-top:10px;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);cursor:pointer;">
+                        🔎 先搜书库 · 省一半积分
+                    </button>
+                </div>
+            </div>
+
+            <!-- 数据统计 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-4 shadow-sm border flex items-center">
+                <div class="flex-1 text-center border-r">
+                    <div class="text-2xl font-black text-gray-900">10</div>
+                    <div class="text-xs text-gray-500 mt-1">我的积分</div>
+                </div>
+                <div class="flex-1 text-center">
+                    <div class="text-2xl font-black text-gray-900">0</div>
+                    <div class="text-xs text-gray-500 mt-1">翻译记录</div>
+                </div>
+            </div>
+
+
+            <!-- 双语书库入口（v2.4 · SCR-016 / SCR-021）：语言对分类 + 难度分级 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-4 shadow-sm border card-hover" onclick="showPage('library')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-bold text-gray-900">📚 双语书库</div>
+                        <div class="text-11 text-gray-500 mt-1">已有 20 本现成双语书 · 按语言对分类 · 按难度分级</div>
+                    </div>
+                    <span class="text-11 text-purple font-bold">去逛逛 ></span>
+                </div>
+                <div class="tpl-compare" style="margin-top:10px;">
+                    <span>书库下载 <strong>5 积分 / 本</strong></span>
+                    <span>上传加工 <strong>10 积分 / 本</strong></span>
+                    <span>重复下载 <strong>免费</strong></span>
+                </div>
+            </div>
+
+            <!-- 最近翻译 -->
+            <div class="mx-4 mt-5">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                        <span class="w-1 h-4 bg-indigo-600 rounded-full"></span>
+                        最近翻译
+                    </h2>
+                    <span class="text-xs text-gray-400">全部 ></span>
+                </div>
+                <div class="bg-soft-gradient rounded-2xl p-6 text-center border border-indigo">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center mb-3">
+                        <svg class="w-7 h-7 text-purple-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <p class="text-sm text-gray-600 font-medium">暂无翻译记录</p>
+                    <p class="text-xs text-gray-400 mt-1 mb-4">点击上方「开始翻译」，开启第一本双语书</p>
+                    <button onclick="showPage('translate')" class="btn-small">去翻译</button>
+                </div>
+            </div>
+
+            <!-- 快捷入口 -->
+            <div class="mx-4 mt-5">
+                <h2 class="text-base font-bold text-gray-900 flex items-center gap-2 mb-3">
+                    <span class="w-1 h-4 bg-indigo-600 rounded-full"></span>
+                    常用功能
+                </h2>
+                <div class="grid-2">
+                    <div onclick="showPage('recharge')" class="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-3 card-hover">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl">💰</div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-900">我的钱包</div>
+                            <div class="text-11 text-gray-500 mt-1">充值积分</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-3 card-hover">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-xl">⏱️</div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-900">历史记录</div>
+                            <div class="text-11 text-gray-500 mt-1">查看翻译</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-3 card-hover">
+                        <div class="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center text-xl">❓</div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-900">帮助中心</div>
+                            <div class="text-11 text-gray-500 mt-1">使用指南</div>
+                        </div>
+                    </div>
+                    <div onclick="showPage('profile')" class="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-3 card-hover">
+                        <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-xl">👤</div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-900">我的</div>
+                            <div class="text-11 text-gray-500 mt-1">账号设置</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6 mb-2">
+                <p class="text-11 text-gray-400">双语图书制作工具 · 整本外文书一键转换为双语对照版本</p>
+            </div>
+        </div>
+
+        <!-- ==================== 翻译页 ==================== -->
+        <div id="page-translate" class="page content-area no-scrollbar has-bottom-action">
+            <div class="px-5 py-3 flex items-center gap-3">
+                <button onclick="showPage('home')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">开始翻译</h1>
+            </div>
+
+            <!-- 流程引导 -->
+            <div class="mx-4 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-8 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">1</div>
+                        <span class="text-11 font-bold text-gray-900 mt-2">上传文件</span>
+                    </div>
+                    <div class="process-line active"></div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-8 h-10 rounded-full bg-indigo-100 text-purple-light flex items-center justify-center text-xs font-bold">2</div>
+                        <span class="text-11 font-medium text-gray-500 mt-2">翻译处理</span>
+                    </div>
+                    <div class="process-line"></div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-8 h-10 rounded-full bg-indigo-100 text-purple-light flex items-center justify-center text-xs font-bold">3</div>
+                        <span class="text-11 font-medium text-gray-500 mt-2">导出双语</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置卡片 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="mb-4">
+                    <div class="text-xs text-gray-500 mb-2">输出格式</div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold" style="border:none;">PDF</button>
+                        <button class="flex-1 py-2 rounded-xl bg-gray-100 text-gray-600 text-xs font-bold" style="border:none;">DOCX</button>
+                        <button class="flex-1 py-2 rounded-xl bg-gray-100 text-gray-600 text-xs font-bold" style="border:none;">EPUB</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-t">
+                    <span class="text-sm text-gray-700">输出语言</span>
+                    <div class="flex items-center gap-1 text-sm font-medium text-gray-900">
+                        中文（简体）
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上传区域 -->
+            <div class="mx-4 mt-4">
+                <div class="upload-zone rounded-3xl p-8 text-center card-hover">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center mb-3">
+                        <svg class="w-8 h-8 text-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mb-1">点击选择图书文件</h3>
+                    <p class="text-xs text-gray-400 mb-5">支持 PDF / DOCX / EPUB / TXT / MD / HTML</p>
+                    <button class="btn-primary">选择文件</button>
+                </div>
+                <p class="text-center text-11 text-gray-400 mt-2">10 积分 / 本（加工）· 5 积分 / 本（书库下载）· 提交任务前需登录</p>
+            </div>
+
+            <!-- 文件列表 -->
+            <div class="mx-4 mt-5">
+                <div class="flex justify-between items-center mb-2_5">
+                    <h2 class="text-sm font-bold text-gray-900">待翻译文件</h2>
+                    <span class="text-xs text-gray-400">0 个文件</span>
+                </div>
+                <div class="bg-gray-50 rounded-2xl p-6 text-center border-dashed">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-white flex items-center justify-center mb-2 shadow-sm">
+                        <svg class="w-6 h-6 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                    </div>
+                    <p class="text-sm text-gray-500 font-medium">暂无文件</p>
+                    <p class="text-xs text-gray-400 mt-1">请选择上方格式上传</p>
+                </div>
+            </div>
+
+            <!-- 底部操作栏 -->
+            <div class="bottom-action">
+                <button class="btn-disabled" disabled>开始翻译</button>
+            </div>
+        </div>
+
+        <!-- ==================== 我的页 ==================== -->
+        <div id="page-profile" class="page content-area no-scrollbar bg-gray-50">
+            <div class="mx-4 mt-3 rounded-3xl bg-purple-gradient p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-28 h-28 bg-white-20 rounded-full blur-2xl"></div>
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-white-20 flex items-center justify-center border" style="border-color:rgba(255,255,255,0.3);">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-lg font-bold">点击登录 / 注册</div>
+                        <div class="text-xs text-purple-light mt-1">未登录 · 游客仅可浏览 · v2.3</div>
+                    </div>
+                    <button onclick="showPage('register')" class="px-3 py-1.5 bg-white-20 rounded-full text-xs font-bold border" style="border-color:rgba(255,255,255,0.3);cursor:pointer;">注册 ></button>
+                </div>
+            </div>
+
+            <!-- 钱包卡片 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-5 shadow-sm border">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="text-xs text-gray-500">积分余额</div>
+                        <div class="text-3xl font-black text-gray-900 mt-1">10<span class="text-base font-medium text-gray-500 ml-1">分</span></div>
+                    </div>
+                    <button onclick="showPage('recharge')" class="btn-small shadow-md card-hover" style="background:#7c3aed;color:white;">充值</button>
+                </div>
+                <div class="flex items-center justify-between bg-indigo-50 rounded-xl px-3 py-2_5">
+                    <span class="text-xs text-purple">10 积分 / 本（加工）· 5 积分 / 本（书库下载）</span>
+                    <span class="text-xs font-bold text-purple">明细 ></span>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-gray-900">历史记录</h2>
+                    <span class="text-xs text-gray-400">全部 ></span>
+                </div>
+                <div class="text-center py-6">
+                    <p class="text-sm text-gray-400">暂无翻译记录</p>
+                </div>
+            </div>
+
+            <!-- 个人中心：积分模块（v2.3 与移动端对齐） -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover" onclick="showPage('shelf')">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📚</span>
+                        <span class="text-sm text-gray-900">我的书架</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">💳</span>
+                        <span class="text-sm text-gray-900">充值积分</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📋</span>
+                        <span class="text-sm text-gray-900">积分明细</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">👛</span>
+                        <span class="text-sm text-gray-900">钱包与套餐</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">🚪</span>
+                        <span class="text-sm text-gray-900">退出登录</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+
+            <!-- 其他设置 -->
+            <div class="mx-4 mt-4 bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📄</span>
+                        <span class="text-sm text-gray-900">帮助文档</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between border-b card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">ℹ️</span>
+                        <span class="text-sm text-gray-900">关于本程序</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-4 py-3_5 flex items-center justify-between card-hover">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">🗑️</span>
+                        <span class="text-sm text-red">清除缓存</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+
+            <div class="text-center mt-6 mb-2">
+                <p class="text-11 text-gray-400">双语图书制作工具 · 整本外文书一键转换为双语对照版本</p>
+            </div>
+        </div>
+
+        <!-- ==================== 充值页 ==================== -->
+        <div id="page-recharge" class="page content-area no-scrollbar bg-gray-50 has-bottom-action">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('profile')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">充值</h1>
+            </div>
+
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border flex items-center justify-between">
+                <span class="text-sm text-gray-600">当前积分</span>
+                <span class="text-2xl font-black text-gradient">10</span>
+            </div>
+
+            <div class="mx-4 mt-4">
+                <h2 class="text-sm font-bold text-gray-900 mb-3">选择充值套餐</h2>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="plan-card flex items-center justify-between card-hover">
+                        <div class="flex items-center gap-3">
+                            <div class="radio"><div class="radio-dot"></div></div>
+                            <div>
+                                <div class="text-lg font-bold text-gray-900">10 <span class="text-xs font-normal text-gray-500">积分</span></div>
+                                <div class="text-11 text-gray-400 mt-1">1 元 = 10 积分</div>
+                            </div>
+                        </div>
+                        <div class="text-xl font-black text-purple">¥1</div>
+                    </div>
+
+                    <div class="plan-card selected flex items-center justify-between card-hover">
+                        <div class="plan-badge">超值</div>
+                        <div class="flex items-center gap-3">
+                            <div class="radio"><div class="radio-dot"></div></div>
+                            <div>
+                                <div class="text-lg font-bold text-gray-900">150 <span class="text-xs font-normal text-gray-500">积分</span></div>
+                                <div class="text-11 text-gray-400 mt-1">10 元 = 150 积分</div>
+                                <div class="inline-block mt-1 px-1.5 py-0.5 bg-amber-50 text-amber font-bold rounded-lg text-11">含 50 积分赠送</div>
+                            </div>
+                        </div>
+                        <div class="text-xl font-black text-purple">¥10</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mx-4 mt-4 bg-amber-50 rounded-2xl p-4 border border-amber">
+                <div class="text-xs font-bold text-amber-700 mb-1_5">温馨提示</div>
+                <ul class="text-11 text-amber-700" style="line-height:1.7;">
+                    <li>· 积分用于上传加工（10 积分 / 本）或书库下载（5 积分 / 本）</li>
+                    <li>· 积分充值后不支持退款，请按需购买</li>
+                    <li>· 积分不可转让、不可提现，仅限本账号使用</li>
+                    <li>· 注册成功一次性赠送 10 积分（每人一次，幂等）</li>
+                    <li>· 充值需登录；每笔订单生成订单号，支付成功仅入账一次</li>
+                </ul>
+            </div>
+
+            <div class="bottom-action flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-gray-500">应付金额</div>
+                    <div class="text-2xl font-black text-gray-900">¥1.00</div>
+                </div>
+                <button class="btn-pay card-hover">微信支付</button>
+            </div>
+        </div>
+
+        <!-- ==================== 注册页（v2.2 新增：SCR-014 视觉稿） ==================== -->
+        <div id="page-register" class="page content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('profile')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">注册</h1>
+            </div>
+
+            <div class="mx-4 mt-4 tpl-form-card">
+                <div class="tpl-switcher">
+                    <span>账号密码登录</span><span class="on">注册新账号</span>
+                </div>
+                <label class="tpl-label">用户名</label>
+                <input class="tpl-input" placeholder="3–20 位字母 / 数字 / 下划线，例如 stu_01">
+                <label class="tpl-label">昵称（可选）</label>
+                <input class="tpl-input" placeholder="默认「新用户」">
+                <label class="tpl-label">密码</label>
+                <input class="tpl-input" type="password" placeholder="6–20 位">
+                <label class="tpl-label">确认密码</label>
+                <input class="tpl-input" type="password" placeholder="再次输入密码">
+                <label class="tpl-check"><input type="checkbox"> 我已阅读并同意《用户协议》与《隐私政策》</label>
+                <button class="btn-primary mt-4">注册并登录</button>
+            </div>
+
+            <div class="mx-4 mt-4 bg-indigo-50 rounded-2xl p-4 border">
+                <div class="text-xs font-bold text-purple mb-1_5">账号与积分说明</div>
+                <ul class="text-11 text-gray-500" style="line-height:1.7;">
+                    <li>· 注册成功一次性赠送 10 积分（每人一次，幂等）</li>
+                    <li>· 微信快捷登录首次自动注册；游客仅可浏览，不能提交任务或充值</li>
+                    <li>· 登录态有效期 7 天，过期需重新登录，积分与历史保留</li>
+                    <li>· 10 积分 / 本（加工）· 5 积分 / 本（书库下载）；扣分流水绑定任务标识</li>
+                </ul>
+            </div>
+
+            <div class="text-center mt-5 mb-2">
+                <p class="text-11 text-gray-400">本页为静态视觉稿，交互实现见 wechat_app/pages/register 与 desktop 原型</p>
+            </div>
+        </div>
+
+        <!-- ==================== 双语书库（v2.4 · SCR-016 / SCR-021）：语言对分类 + 难度分级 ==================== -->
+        <div id="page-library" class="page content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 bg-white">
+                <h1 class="text-lg font-bold text-gray-900">双语书库</h1>
+                <p class="text-11 text-gray-400 mt-1">先搜书库，省一半积分 · 按语言对分类 · 按难度分级</p>
+            </div>
+            <div class="mx-4 mt-3"><input class="tpl-search" placeholder="搜索书名 / 原书名 / 作者"></div>
+            <div class="mx-4 mt-3 tpl-pair-tabs">
+                <span class="tpl-pair-tab active">全部<span class="n">20</span></span>
+                <span class="tpl-pair-tab">英中双语<span class="n">14</span></span>
+                <span class="tpl-pair-tab">日中双语<span class="n">3</span></span>
+                <span class="tpl-pair-tab">法中双语<span class="n">3</span></span>
+            </div>
+            <div class="mx-4 mt-3 tpl-level-bar">
+                <span class="tpl-level-label">难度</span>
+                <span class="tpl-level-chip active">全部级别</span>
+                <span class="tpl-level-chip">初级</span>
+                <span class="tpl-level-chip">中级</span>
+                <span class="tpl-level-chip">高级</span>
+            </div>
+            <div class="mx-4 mt-3 tpl-chips">
+                <span class="tpl-chip active">全部学科</span><span class="tpl-chip">文学小说</span>
+                <span class="tpl-chip">计算机</span><span class="tpl-chip">经济管理</span>
+                <span class="tpl-chip">历史人文</span><span class="tpl-chip">语言学习</span>
+                <span class="tpl-chip">自然科学</span>
+            </div>
+            <div class="mx-4 mt-3 tpl-compare">
+                <span>书库下载 <strong>5 积分 / 本</strong></span>
+                <span>上传加工 <strong>10 积分 / 本</strong></span>
+                <span>同一本重复下载 <strong>免费</strong></span>
+            </div>
+            <div class="mx-4 mt-2 text-11 text-gray-400">难度分级由管理员在管理后台维护（Q-14）· 分级不影响计费（BR-32）· 静态稿仅节选 7 本</div>
+            <div class="mx-4 mt-3">
+                <div class="flex justify-between items-center mb-2_5">
+                    <h2 class="text-sm font-bold text-gray-900">共 20 本 · 按难度分级</h2>
+                    <span class="text-11 text-gray-400">排序 ∨</span>
+                </div>
+                <div class="tpl-section-head">
+                    <span class="tpl-badge-level lv-初级">初级</span>
+                    <span class="tpl-level-note">短句为主、高频词汇、逐句对照，适合入门精读</span>
+                    <span class="cnt">1 本（节选）</span>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#e0f2fe">🔤</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">新概念英语 第一册</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-初级">初级</span><span class="tpl-level-note">语言学习</span></div>
+                        <div class="text-11 text-gray-500 mt-1">L. G. Alexander</div>
+                        <div class="text-11 text-gray-400 mt-1">New Concept English 1 · 1967</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 1.6 MB · ⭐ 4.9</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-section-head">
+                    <span class="tpl-badge-level lv-中级">中级</span>
+                    <span class="tpl-level-note">段落级对照、常见从句与习语，适合有基础的读者</span>
+                    <span class="cnt">4 本（节选）</span>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#d9e8f7">📖</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">新概念英语 第三册</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span><span class="tpl-level-note">语言学习</span></div>
+                        <div class="text-11 text-gray-500 mt-1">L. G. Alexander</div>
+                        <div class="text-11 text-gray-400 mt-1">New Concept English 3 · 1967</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 2.9 MB · ⭐ 4.9</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#f7d9cf">🌹</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">傲慢与偏见</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span><span class="tpl-level-note">文学小说</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Jane Austen</div>
+                        <div class="text-11 text-gray-400 mt-1">Pride and Prejudice · 1813</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 2.4 MB · ⭐ 4.9</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#d5d9f2">🌌</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">时间简史</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span><span class="tpl-level-note">自然科学</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Stephen Hawking</div>
+                        <div class="text-11 text-gray-400 mt-1">A Brief History of Time · 1988</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 4.2 MB · ⭐ 4.8</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#f8d7d7">🚀</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">精益创业</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span><span class="tpl-level-note">经济管理</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Eric Ries</div>
+                        <div class="text-11 text-gray-400 mt-1">The Lean Startup · 2011</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 3.1 MB · ⭐ 4.7</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-section-head">
+                    <span class="tpl-badge-level lv-高级">高级</span>
+                    <span class="tpl-level-note">长段落、专业术语与修辞密集，适合进阶研读</span>
+                    <span class="cnt">2 本（节选）</span>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#d7e7f5">🥂</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">了不起的盖茨比</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-高级">高级</span><span class="tpl-level-note">文学小说</span></div>
+                        <div class="text-11 text-gray-500 mt-1">F. Scott Fitzgerald</div>
+                        <div class="text-11 text-gray-400 mt-1">The Great Gatsby · 1925</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 1.8 MB · ⭐ 4.7</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#dcd6f7">💻</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">计算机程序的构造和解释</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-高级">高级</span><span class="tpl-level-note">计算机</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Abelson & Sussman</div>
+                        <div class="text-11 text-gray-400 mt-1">Structure and Interpretation of Computer Programs · 1996</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-11 text-gray-400">EPUB / PDF · 6.7 MB · ⭐ 4.9</span>
+                            <span class="tpl-price">5 积分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4 mb-2">
+                <p class="tpl-note">书库目录 / 样章 / 下载均为原型 Mock 数据 · pair / level 由管理员维护（Q-14 · FR-J01~J03）· 本页为静态视觉稿</p>
+            </div>
+        </div>
+
+        <!-- ==================== 图书详情（v2.4 · SCR-018 / SCR-022） ==================== -->
+        <div id="page-book" class="page content-area no-scrollbar bg-gray-50 has-bottom-action">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('library')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">图书详情</h1>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border flex gap-3">
+                <div class="tpl-cover" style="background:#f7d9cf;width:80px;height:110px;font-size:36px">🌹</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-base font-bold text-gray-900">傲慢与偏见</div>
+                    <div class="text-11 text-gray-500 mt-1">Pride and Prejudice</div>
+                    <div class="text-11 text-gray-500 mt-1">Jane Austen · 文学小说 · 1813</div>
+                    <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                    <div class="text-11 text-gray-400 mt-1">难度说明：段落级对照、常见从句与习语，适合有基础的读者（管理员维护 · Q-14）</div>
+                    <div class="text-11 text-gray-400 mt-1">英语 · EPUB / PDF · 2.4 MB</div>
+                    <div class="text-11 text-gray-400 mt-1">12840 次下载 · ⭐ 4.9</div>
+                </div>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="text-11 text-gray-500" style="line-height:1.7">19 世纪英国乡绅社会的婚恋与偏见，逐段中英对照，适合精读。</div>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border">
+                <h2 class="text-sm font-bold text-gray-900 mb-2">目录</h2>
+                <div class="text-11 text-gray-500" style="line-height:1.9">第一章 尼日斐花园<br>第二章 彬格莱先生<br>第三章 麦里屯舞会</div>
+            </div>
+            <div class="mx-4 mt-3">
+                <h2 class="text-sm font-bold text-gray-900 mb-2">双语样章</h2>
+                <div class="tpl-sample">
+                    <div class="en">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</div>
+                    <div class="zh">凡是有钱的单身汉，总想娶位太太，这已经成了一条举世公认的真理。</div>
+                </div>
+                <div class="tpl-sample">
+                    <div class="en">I have been meditating on the very great pleasure which a pair of fine eyes in the face of a pretty woman can bestow.</div>
+                    <div class="zh">我一直在想，一张漂亮脸蛋上的一双美眼，能给人带来多大的快乐。</div>
+                </div>
+                <p class="tpl-note">同一账号同一本书只扣一次积分，之后再次下载免费（BR-26）</p>
+            </div>
+            <div class="bottom-action flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-gray-500">下载双语版</div>
+                    <div class="text-lg font-black text-gradient">5 积分 / 本</div>
+                </div>
+                <button class="btn-pay card-hover" onclick="showPage('shelf')">立即下载</button>
+            </div>
+        </div>
+
+        <!-- ==================== 我的书架（v2.4 · SCR-019 / SCR-023） ==================== -->
+        <div id="page-shelf" class="page content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('library')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">我的书架</h1>
+            </div>
+            <div class="mx-4 mt-3 tpl-compare">
+                <span>已下载 <strong>2 本</strong></span>
+                <span>再次下载 <strong>免费</strong></span>
+            </div>
+            <div class="mx-4 mt-3">
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#f7d9cf">🌹</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">傲慢与偏见</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Jane Austen · 文学小说</div>
+                        <div class="text-11 text-gray-400 mt-1">2026-11-06 23:12 · 首次 5 积分</div>
+                        <div class="mt-2"><span class="tpl-free">再次下载免费</span></div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#d9e8f7">📖</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">新概念英语 第三册</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                        <div class="text-11 text-gray-500 mt-1">L. G. Alexander · 语言学习</div>
+                        <div class="text-11 text-gray-400 mt-1">2026-11-06 22:48 · 首次 5 积分</div>
+                        <div class="mt-2"><span class="tpl-free">再次下载免费</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mx-4 mt-3 bg-indigo-50 rounded-2xl p-4 border">
+                <div class="text-xs font-bold text-purple mb-1_5">计费说明</div>
+                <ul class="text-11 text-gray-500" style="line-height:1.7;">
+                    <li>· 书库下载 5 积分 / 本，同一账号同一本书只扣一次</li>
+                    <li>· 上传加工新书 10 积分 / 本；先搜书库可省一半</li>
+                    <li>· 下载需登录；扣分流水以 DL_ 前缀标识</li>
+                </ul>
+            </div>
+            <div class="text-center mt-5 mb-2">
+                <p class="tpl-note">本页为静态视觉稿，交互实现见 wechat_app/pages/shelf 与 desktop 原型</p>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <div class="flex items-center justify-around">
+                <div onclick="showPage('home')" id="tab-home" class="tab-item active">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span class="text-xs font-medium">首页</span>
+                </div>
+                <div onclick="showPage('library')" id="tab-library" class="tab-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M20 20l-4-4"/></svg>
+                    <span class="text-xs font-medium">书库</span>
+                </div>
+                <div onclick="showPage('translate')" id="tab-translate" class="tab-item">
+                    <div class="tab-center-flat">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <span class="text-xs font-medium">翻译</span>
+                </div>
+                <div onclick="showPage('profile')" id="tab-profile" class="tab-item">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span class="text-xs font-medium">我的</span>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+
+    </div>
+
+    <script>
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+            
+            document.querySelectorAll('.switcher button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeNav = document.getElementById('nav-' + pageName);
+            if (activeNav) activeNav.classList.add('active');
+            
+            const activeTab = (pageName === 'recharge' || pageName === 'register' || pageName === 'shelf') ? 'profile'
+                : (pageName === 'book') ? 'library' : pageName;
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const tabEl = document.getElementById('tab-' + activeTab);
+            if (tabEl) tabEl.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

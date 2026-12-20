@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人中心 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="page-title">个人中心</div>
+  <div class="page-sub">账号信息、积分余额、常用入口与最近加工任务。</div>
+
+  <div class="card" id="gate" hidden>
+    <h2>登录后查看个人中心</h2>
+    <div class="muted" style="margin-bottom:14px">正在跳转到登录页……如果没有自动跳转，请点击下面的按钮。</div>
+    <a class="btn btn-primary" href="login.html?redirect=account.html">去登录 / 注册</a>
+  </div>
+
+  <div id="body">
+    <div class="card" id="infoCard"></div>
+    <div class="card">
+      <h2>常用入口</h2>
+      <div class="grid2" id="entries"></div>
+    </div>
+    <div class="card">
+      <h2>最近加工任务 <a href="records.html" style="font-size:12px;font-weight:400">查看积分流水 →</a></h2>
+      <div id="tasks"></div>
+    </div>
+    <div class="card">
+      <h2>账号操作</h2>
+      <div class="toolbar-extra">
+        <button class="btn btn-ghost" onclick="doLogout()">退出登录</button>
+        <button class="btn btn-ghost" onclick="clearData()">清空本地原型数据</button>
+      </div>
+      <div class="muted" style="margin-top:10px">清空会移除账号 / 积分 / 订单 / 流水 / 书架 / 任务历史，不可撤销（仅影响本机浏览器）。</div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+function render() {
+  var logged = PCDB.isLoggedIn();
+  document.getElementById('gate').hidden = logged;
+  document.getElementById('body').hidden = !logged;
+  if (!logged) return;
+
+  var i = PCDB.getUserInfo() || {};
+  document.getElementById('infoCard').innerHTML = '<h2>账号信息</h2>' +
+    '<div class="kv"><span>账号</span><span>' + esc(PCDB.getAccountLabel()) + '</span></div>' +
+    '<div class="kv"><span>昵称</span><span>' + esc(i.nickName || i.username || '—') + '</span></div>' +
+    '<div class="kv"><span>登录来源</span><span>' + (i.source === 'wechat' ? '微信快捷登录' : '账号密码') + '</span></div>' +
+    '<div class="kv"><span>积分余额</span><span><strong>' + PCDB.getCredits() + ' 积分</strong></span></div>' +
+    '<div class="kv"><span>计费口径</span><span>10 积分 / 本（加工）· 5 积分 / 本（书库下载）</span></div>';
+
+  document.getElementById('entries').innerHTML = [
+    ['index.html', '双语书库', '按语言对分类 + 难度分级浏览，5 积分 / 本下载'],
+    ['upload.html', '上传加工', '上传自己的外文原书，10 积分 / 本'],
+    ['shelf.html', '我的书架', '已下载图书，重复下载不再扣分'],
+    ['wallet.html', '积分中心', '余额 / 充值套餐 / 最近流水'],
+    ['records.html', '积分明细', '全部流水与业务流水号'],
+    ['recharge.html', '最近充值订单', '订单状态与模拟支付']
+  ].map(function (x) {
+    return '<a class="entry" href="' + x[0] + '"><strong>' + x[1] + '</strong><span>' + x[2] + '</span></a>';
+  }).join('');
+
+  var h = PCDB.getHistory().slice(0, 5);
+  document.getElementById('tasks').innerHTML = h.length ? h.map(function (x) {
+    return '<div class="rec"><div><div class="d">' + esc(x.name) + '（' + x.count + ' 本）</div>' +
+      '<div class="m">' + x.time + ' · ' + esc(x.refId) + '</div></div>' +
+      '<div class="v">-' + x.cost + '</div></div>';
+  }).join('') : '<div class="muted">暂无加工任务</div>';
+}
+
+function doLogout() {
+  PCDB.logout(); PCB.refreshHeader(); render(); PCB.toast('已退出登录，积分与历史保留');
+}
+function clearData() {
+  if (!confirm('将清除本机原型数据（账号 / 积分 / 订单 / 流水 / 书架 / 历史），不可撤销。确认继续？')) return;
+  PCDB.clearAll();
+  setTimeout(function () { location.href = 'index.html'; }, 300);
+}
+
+PCB.init('');
+if (!PCDB.isLoggedIn()) PCB.requireSession('查看个人中心');
+render();
+</script>
+</body>
+</html>

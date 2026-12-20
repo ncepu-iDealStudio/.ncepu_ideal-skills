@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双语图书制作工具</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-hint: #9ca3af;
+  --bg-page: #f9fafb;
+  --bg-card: #ffffff;
+  --success: #10b981;
+  --success-bg: #ecfdf5;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-page); color: var(--text-primary);
+  min-height: 100vh; font-size: 14px; line-height: 1.6;
+}
+
+/* === Header === */
+.header {
+  background: var(--bg-card); border-bottom: 1px solid var(--border);
+  padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 16px;
+}
+.title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+
+/* Steps */
+.steps { display: flex; align-items: center; gap: 24px; }
+.step { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; }
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--border); color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; flex-shrink: 0;
+}
+.step.active .step-num { background: var(--primary); color: white; }
+.step.active { color: var(--primary); }
+.step-info { display: flex; flex-direction: column; line-height: 1.3; }
+.step-info strong { font-weight: 500; }
+.step-info span { font-size: 11px; color: var(--text-hint); }
+
+/* === Main Content === */
+.main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+/* Upload Zone */
+.upload-zone {
+  background: var(--bg-card); border: 2px dashed var(--border);
+  border-radius: var(--radius-xl); padding: 48px 24px; text-align: center;
+  cursor: pointer; transition: all 0.2s ease; margin-bottom: 24px;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--primary); background: var(--primary-light); }
+.upload-zone-icon { width: 56px; height: 56px; margin: 0 auto 16px; color: var(--primary); }
+.upload-title { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 6px; }
+.upload-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+.upload-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--primary); color: white; border: none; padding: 10px 24px;
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background 0.2s;
+}
+.upload-btn:hover { background: var(--primary-hover); }
+.file-types { margin-top: 16px; font-size: 12px; color: var(--text-hint); }
+.file-types code { background: var(--border-light); padding: 2px 6px; border-radius: 4px; font-family: inherit; margin: 0 2px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border-light); margin-bottom: 0; }
+.tab {
+  padding: 12px 24px; font-size: 14px; color: var(--text-secondary); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--primary); font-weight: 500; border-bottom-color: var(--primary); }
+
+/* Table */
+.table-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--border-light); }
+th { padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 500; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafbfc; }
+
+/* Status badges */
+.status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.status-pending { background: var(--border-light); color: var(--text-secondary); }
+.status-processing { background: var(--primary-light); color: var(--primary); }
+.status-done { background: var(--success-bg); color: var(--success); }
+.status-error { background: #fef2f2; color: var(--danger); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.status-pending .status-dot { background: var(--text-hint); }
+.status-processing .status-dot { background: var(--primary); animation: pulse 1.5s infinite; }
+.status-done .status-dot { background: var(--success); }
+.status-error .status-dot { background: var(--danger); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* Progress */
+.progress-bar { width: 120px; height: 6px; background: var(--border-light); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; }
+.progress-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s; }
+.progress-text { font-size: 12px; color: var(--text-secondary); margin-left: 6px; }
+
+/* Actions */
+.action-btns { display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border-radius: var(--radius-md); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); transition: all 0.2s; }
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm.danger:hover { border-color: var(--danger); color: var(--danger); }
+.btn-sm.primary { background: var(--primary); color: white; border-color: var(--primary); }
+.btn-sm.primary:hover { background: var(--primary-hover); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-hint); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+
+/* Bottom Bar */
+.bottom-bar { max-width: 1200px; margin: 0 auto; padding: 16px 24px 32px; display: flex; align-items: center; justify-content: space-between; }
+.file-count { font-size: 13px; color: var(--text-secondary); }
+.file-count strong { color: var(--text-primary); }
+.start-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--primary); color: white; border: none; padding: 11px 28px;
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.start-btn:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ====== MODAL OVERLAY ====== */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.35); z-index: 999;
+  display: none; align-items: center; justify-content: center;
+  animation: fadeIn 0.15s ease;
+}
+.modal-overlay.show { display: flex; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-xl);
+  width: 520px; max-width: 90vw; max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from{transform:translateY(30px);opacity:.8} to{transform:translateY(0);opacity:1} }
+
+.modal-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--border-light);
+}
+.modal-header svg { color: var(--primary); flex-shrink: 0; }
+.modal-header h2 { font-size: 16px; font-weight: 600; flex: 1; }
+.modal-close {
+  width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text-hint); transition: all 0.2s; flex-shrink: 0;
+}
+.modal-close:hover { background: var(--border-light); color: var(--text-primary); }
+.modal-body { padding: 20px 24px 24px; }
+
+/* Settings modal sections */
+.settings-section { margin-top: 20px; }
+.settings-section:first-child { margin-top: 0; }
+.section-title {
+  font-size: 14px; font-weight: 600; color: var(--text-primary);
+  margin-bottom: 14px; padding-left: 2px;
+}
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; gap: 16px;
+}
+.setting-row label {
+  font-size: 13px; color: var(--text-secondary); white-space: nowrap; min-width: 80px;
+}
+.setting-row label.long-label { min-width: auto; }
+
+/* Format buttons group */
+.format-group { display: flex; gap: 8px; }
+.format-btn {
+  padding: 6px 16px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-card); cursor: pointer; font-size: 13px; color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.format-btn:hover { border-color: var(--primary); color: var(--primary); }
+.format-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 500; }
+
+/* Folder picker */
+.folder-picker {
+  display: flex; align-items: center; gap: 8px; flex: 1;
+}
+.folder-input {
+  flex: 1; padding: 7px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-size: 13px; outline: none;
+  color: var(--text-primary); transition: border-color 0.2s;
+}
+.folder-input:focus { border-color: var(--primary); }
+.folder-input::placeholder { color: var(--text-hint); }
+.folder-btn {
+  padding: 7px 14px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-card); cursor: pointer; font-size: 13px; color: var(--text-secondary);
+  white-space: nowrap; transition: all 0.15s;
+}
+.folder-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Select in settings */
+.setting-select {
+  padding: 7px 28px 7px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-size: 13px; outline: none;
+  color: var(--text-primary); background: var(--bg-card);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  cursor: pointer; min-width: 140px;
+}
+.setting-select:focus { border-color: var(--primary); }
+
+/* Divider */
+.divider { height: 1px; background: var(--border-light); margin: 20px 0; }
+
+/* ====== HELP POPUP DROPDOWN ====== */
+.help-dropdown {
+  position: fixed; left: 70px; bottom: 24px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  overflow: hidden; z-index: 200; display: none; animation: fadeUp 0.15s ease;
+}
+.help-dropdown.show { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.help-menu-item {
+  padding: 10px 20px; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; display: block; width: 100%; text-align: left;
+  background: none; border: none; transition: all 0.15s;
+}
+.help-menu-item:first-child { border-bottom: 1px solid var(--border-light); }
+.help-menu-item:hover { background: var(--primary-light); color: var(--primary); }
+
+/* Fixed buttons bottom-right */
+.floating-btn {
+  position: fixed; left: 20px; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--bg-card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-secondary); transition: all 0.2s; z-index: 50;
+}
+.floating-btn:hover { color: var(--primary); border-color: var(--primary); }
+#settingsBtn { bottom: 80px; }
+#helpBtn { bottom: 24px; font-size: 17px; font-weight: 400; }
+
+/* ====== HELP DOC MODAL ====== */
+.help-doc { width: 640px; max-width: 92vw; }
+.help-doc .modal {
+  border: 1px solid #d1d5db;
+}
+.help-doc .modal-header {
+  background: #f9fafb;
+}
+.help-doc .modal-body { font-size: 13px; line-height: 1.8; color: var(--text-secondary); }
+.help-section { margin-bottom: 20px; }
+.help-section h3 { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+.help-section p, .help-section li { margin-bottom: 4px; }
+.help-list { padding-left: 18px; margin: 0; }
+.help-list li { list-style: disc; }
+.qa-item { margin-bottom: 10px; }
+.qa-q { font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.qa-a { color: var(--text-secondary); }
+
+/* ====== ABOUT MODAL ====== */
+.about-info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.about-info-row:last-of-type { border-bottom: none; }
+.about-label { color: var(--text-secondary); font-size: 13px; }
+.about-value { color: var(--text-primary); font-size: 13px; font-weight: 500; }
+.version-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 12px; background: var(--primary-light);
+  color: var(--primary); font-size: 12px; font-weight: 500;
+}
+.about-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-hint); line-height: 1.6; }
+
+/* Feature tags */
+.feature-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.feature-tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--border-light); color: var(--text-secondary); }
+
+/* File detail */
+.file-name { font-weight: 500; color: var(--text-primary); }
+.file-ext { font-size: 11px; color: var(--text-hint); font-weight: 400; margin-left: 4px; }
+.lang-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--primary-light); color: var(--primary); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header { padding: 12px 16px; flex-direction: column; gap: 12px; }
+  .steps { flex-wrap: wrap; justify-content: center; }
+  .main { padding: 16px 12px; }
+  th, td { padding: 10px 12px; font-size: 12px; }
+  .bottom-bar { flex-direction: column; gap: 12px; }
+  .modal { width: 95vw; }
+  .setting-row { flex-wrap: wrap; }
+}
+
+/* ====== v2.2 账号与积分闭环（与移动端原型口径一致） ====== */
+[hidden] { display: none !important; }
+.modal.wide { width: 620px; }
+.header-account { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.hdr-credit-chip {
+  font-size: 12px; color: var(--text-secondary); background: var(--primary-light);
+  border: 1px solid #dbeafe; padding: 6px 12px; border-radius: 20px; white-space: nowrap;
+}
+.hdr-credit-chip strong { color: var(--primary); font-size: 13px; }
+.hdr-account {
+  display: flex; align-items: center; gap: 10px; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 24px; padding: 5px 14px 5px 5px;
+  cursor: pointer; transition: all .2s;
+}
+.hdr-account:hover { border-color: var(--primary); box-shadow: 0 2px 10px rgba(37,99,235,.12); }
+.hdr-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+}
+.hdr-account-text { display: flex; flex-direction: column; line-height: 1.3; text-align: left; }
+.hdr-account-text strong { font-size: 13px; font-weight: 600; }
+.hdr-account-text small { font-size: 11px; color: var(--text-hint); }
+.fee-hint { margin-top: 12px; font-size: 12px; color: var(--text-secondary); }
+.fee-hint strong { color: var(--primary); }
+.auth-tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border-light); margin-bottom: 18px; }
+.auth-tab {
+  padding: 8px 4px; margin-bottom: -1px; background: none; border: none;
+  border-bottom: 2px solid transparent; font-size: 13px; color: var(--text-secondary); cursor: pointer;
+}
+.auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.field-label { display: block; font-size: 12px; color: var(--text-secondary); margin: 12px 0 6px; }
+.field-input {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  font-size: 13px; outline: none; color: var(--text-primary); font-family: inherit;
+}
+.field-input:focus { border-color: var(--primary); }
+.field-error { margin-top: 10px; font-size: 12px; color: var(--danger); background: #fef2f2; padding: 8px 10px; border-radius: 6px; }
+.auth-agree { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin: 16px 0 4px; cursor: pointer; }
+.auth-link-row { font-size: 12px; color: var(--text-secondary); margin-top: 12px; }
+.auth-link-row a { color: var(--primary); text-decoration: none; }
+.auth-note { font-size: 12px; color: var(--text-hint); line-height: 1.7; margin-top: 12px; }
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; padding: 10px 20px;
+  border-radius: var(--radius-md); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ghost {
+  background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border);
+  padding: 9px 20px; border-radius: var(--radius-md); font-size: 13px; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.btn-block { display: block; width: 100%; margin-top: 12px; }
+.wallet-card {
+  background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff;
+  border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.wallet-card-label, .wallet-card-rule { font-size: 12px; opacity: .85; width: 100%; }
+.wallet-card-rule { margin-top: 2px; }
+.wallet-balance strong { font-size: 30px; font-weight: 700; }
+.wallet-balance span { font-size: 13px; margin-left: 4px; }
+.wallet-card .btn-primary { background: #fff; color: var(--primary); }
+.acct-section-title { font-size: 13px; font-weight: 600; margin: 18px 0 10px; }
+.acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acct-entry {
+  text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-card); cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+}
+.acct-entry:hover { border-color: var(--primary); background: var(--primary-light); }
+.acct-entry strong { font-size: 13px; }
+.acct-entry span { font-size: 11px; color: var(--text-hint); }
+.acct-recent { font-size: 12px; color: var(--text-secondary); }
+.acct-recent-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); }
+.acct-actions { display: flex; gap: 10px; margin-top: 20px; }
+.pkg-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pkg-card {
+  border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+  cursor: pointer; transition: all .2s; background: var(--bg-card);
+}
+.pkg-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(37,99,235,.10); }
+.pkg-credits { font-size: 24px; font-weight: 700; color: var(--primary); }
+.pkg-credits small { font-size: 12px; font-weight: 500; margin-left: 4px; }
+.pkg-price { font-size: 13px; color: var(--text-primary); margin-top: 6px; }
+.pkg-bonus { font-size: 11px; color: var(--success); margin-top: 4px; min-height: 17px; }
+.order-box { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; }
+.order-line { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; gap: 12px; }
+.order-line span:first-child { color: var(--text-secondary); white-space: nowrap; }
+.order-no { font-family: monospace; font-size: 11px; color: var(--text-hint); word-break: break-all; }
+.record-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.record-desc { font-size: 13px; }
+.record-meta { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+.record-delta { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.record-delta.plus { color: var(--success); }
+.empty-hint { text-align: center; padding: 28px 0; font-size: 12px; color: var(--text-hint); }
+.app-toast {
+  position: fixed; top: 84px; left: 50%; transform: translateX(-50%) translateY(-12px);
+  background: rgba(17,24,39,.92); color: #fff; padding: 10px 20px; border-radius: 20px;
+  font-size: 13px; z-index: 2000; opacity: 0; pointer-events: none; transition: all .25s;
+}
+.app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 768px) {
+  .header-account { width: 100%; justify-content: center; }
+  .acct-grid, .pkg-list { grid-template-columns: 1fr; }
+}
+/* ========== v2.3 双语书库 ========== */
+.lib-wide { width: 900px; }
+.lib-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.lib-search { flex: 1; min-width: 220px; }
+.lib-sort { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 13px; background: var(--bg-card); color: var(--text-primary); }
+.lib-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.lib-chip { padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); font-size: 12px; cursor: pointer; color: var(--text-secondary); }
+.lib-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.lib-compare { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: var(--radius-md); background: var(--primary-light); font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; flex-wrap: wrap; }
+.lib-compare strong { color: var(--primary); }
+/* v2.4 语言对分类 + 难度分级 */
+.lib-pair-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.lib-pair-tab { padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); font-size: 12px; cursor: pointer; color: var(--text-secondary); }
+.lib-pair-tab:hover { border-color: var(--primary); color: var(--primary); }
+.lib-pair-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.lib-pair-tab .n { font-size: 10px; opacity: .8; margin-left: 4px; }
+.lib-level-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.lib-level-label { font-size: 11px; color: var(--text-hint); }
+.lib-level-chip { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); font-size: 11px; cursor: pointer; color: var(--text-secondary); }
+.lib-level-chip.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.lib-badge-level { font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 6px; margin-right: 4px; }
+.lib-lv-初级 { background: #E1F5EE; color: #0F6E56; }
+.lib-lv-中级 { background: #FAEEDA; color: #854F0B; }
+.lib-lv-高级 { background: #FCEBEB; color: #A32D2D; }
+.lib-badge-pair { font-size: 10px; padding: 1px 8px; border-radius: 6px; background: var(--primary-light); color: var(--primary); margin-right: 4px; }
+.lib-level-note { font-size: 11px; color: var(--text-secondary); }
+.lib-section-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; }
+.lib-section-head .cnt { font-size: 11px; color: var(--text-hint); margin-left: auto; }
+.lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-height: 46vh; overflow-y: auto; padding-right: 4px; }
+.lib-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; cursor: pointer; transition: all .2s; background: var(--bg-card); display: flex; gap: 10px; }
+.lib-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(37,99,235,.10); }
+.lib-cover { width: 54px; height: 72px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.lib-info { min-width: 0; flex: 1; }
+.lib-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-meta { font-size: 11px; color: var(--text-hint); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-price { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 6px; }
+.lib-empty { grid-column: 1 / -1; text-align: center; padding: 32px 0; color: var(--text-hint); font-size: 13px; }
+.lib-detail-head { display: flex; gap: 16px; }
+.lib-detail-cover { width: 92px; height: 124px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.lib-sample { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 10px; }
+.lib-sample .en { font-size: 12px; color: var(--text-primary); line-height: 1.7; }
+.lib-sample .zh { font-size: 12px; color: var(--text-secondary); line-height: 1.7; margin-top: 6px; }
+.shelf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+.hdr-nav-btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.hdr-nav-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+@media (max-width: 768px) { .lib-grid { grid-template-columns: 1fr; } .lib-wide { width: 92vw; } }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-icon">双</div>
+    <div class="title">双语图书制作工具</div>
+  </div>
+  <div class="steps">
+    <div class="step active">
+      <span class="step-num">1</span>
+      <div class="step-info"><strong>上传文件</strong><span>添加外语图书文件</span></div>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <div class="step-info"><strong>翻译处理</strong><span>分块并行调用大模型</span></div>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <div class="step-info"><strong>导出双语版</strong><span>选择格式输出双语对照</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Upload Zone -->
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-area-inner">
+      <svg class="upload-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div class="upload-title" id="uploadTitle">点击选择图书文件，或拖拽到此处</div>
+      <div class="upload-sub" id="uploadSub">支持多文件批量上传，自动识别语言</div>
+      <button class="upload-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        添加文件
+      </button>
+      <div class="file-types">
+        支持格式：<code>.pdf</code> <code>.docx</code> <code>.epub</code> <code>.txt</code> <code>.md</code> <code>.html</code>
+      </div>
+      <div class="feature-tags" id="featureTags" style="display:none;">
+        <span class="feature-tag">双语对照</span>
+        <span class="feature-tag">同格式输出</span>
+        <span class="feature-tag">多进程并行</span>
+        <span class="feature-tag">断点续译</span>
+        <span class="feature-tag">术语一致性</span>
+        <span class="feature-tag">智能分块</span>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" multiple accept=".pdf,.docx,.epub,.txt,.md,.html,.htm" style="display:none">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="processing" onclick="switchTab(this)">正在处理</button>
+    <button class="tab" data-tab="history" onclick="switchTab(this)">历史记录</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%">文件名</th>
+          <th style="width:10%">大小</th>
+          <th style="width:12%">源语言</th>
+          <th style="width:18%">进度</th>
+          <th style="width:16%">状态</th>
+          <th style="width:18%">操作</th>
+        </tr>
+      </thead>
+      <tbody id="fileTableBody">
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon">&#128196;</div>
+              <div>暂无文件，请添加外语图书文档</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="file-count">共 <strong id="fileCount">0</strong> 个文件</div>
+  <button class="start-btn" id="startBtn" disabled onclick="startProcessing()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    开始翻译
+  </button>
+</div>
+
+<!-- ========== Settings Button ========== -->
+<div class="floating-btn" id="settingsBtn" onclick="openSettings()" title="设置">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+</div>
+
+<!-- ========== Help Button ========== -->
+<div class="floating-btn" id="helpBtn" onclick="toggleHelpMenu(event)" title="帮助与关于">?</div>
+
+<!-- Help Dropdown Menu -->
+<div class="help-dropdown" id="helpDropdown">
+  <button class="help-menu-item" onclick="openHelpDoc()">帮助</button>
+  <button class="help-menu-item" onclick="openAbout()">关于</button>
+</div>
+
+<!-- ========== SETTINGS MODAL ========== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <h2>设置</h2>
+      <button class="modal-close" onclick="closeModal('settingsModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Output Settings -->
+      <div class="settings-section">
+        <div class="section-title">输出设置</div>
+
+        <div class="setting-row">
+          <label>输出格式</label>
+          <div class="format-group" id="formatGroup">
+            <button class="format-btn selected" data-fmt="pdf" onclick="selectFormat(this,'pdf')">PDF</button>
+            <button class="format-btn" data-fmt="docx" onclick="selectFormat(this,'docx')">DOCX</button>
+            <button class="format-btn" data-fmt="epub" onclick="selectFormat(this,'epub')">EPUB</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label class="long-label">输出地址</label>
+          <div class="folder-picker">
+            <input type="text" class="folder-input" id="outputFolder" placeholder="选择输出文件夹..." readonly onclick="pickFolder()">
+            <button class="folder-btn" onclick="pickFolder()">&#128193; 浏览</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>输出语言</label>
+          <select class="setting-select" id="outputLang">
+            <option value="zh-CN" selected>中文（简体）</option>
+            <option value="en-US">English</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Translation Settings -->
+      <div class="settings-section">
+        <div class="section-title">翻译参数</div>
+
+        <div class="setting-row">
+          <label>并发进程数</label>
+          <select class="setting-select" id="concurrency">
+            <option value="2">2 个（推荐）</option>
+            <option value="3">3 个</option>
+            <option value="4">4 个</option>
+            <option value="5">5 个（高性能）</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label>分块大小</label>
+          <select class="setting-select" id="chunkSize">
+            <option value="2000">2000 字符（短段落）</option>
+            <option value="4000" selected>4000 字符（标准）</option>
+            <option value="8000">8000 字符（长章节）</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label>术语表</label>
+          <div class="folder-picker">
+            <input type="text" class="folder-input" id="glossaryPath" placeholder="可选，留空则不使用" readonly onclick="pickGlossary()">
+            <button class="folder-btn" onclick="pickGlossary()">选择</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== HELP DOC MODAL ========== -->
+<div class="modal-overlay" id="helpModal">
+  <div class="modal help-doc">
+    <div class="modal-header">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <h2>帮助文档</h2>
+      <button class="modal-close" onclick="closeModal('helpModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <div class="help-section">
+        <h3>快速开始</h3>
+        <ol class="help-list">
+          <li>点击上传区域或拖拽外语图书文件（PDF / DOCX / EPUB 等）</li>
+          <li>点击左下角齿轮图标打开<strong>设置</strong>，配置输出格式和语言</li>
+          <li>点击右下角 <strong>? 号</strong> 可查看帮助文档和关于信息</li>
+          <li>点击底部 <strong>「开始翻译」</strong> 按钮启动翻译流程</li>
+        </ol>
+      </div>
+
+      <div class="help-section">
+        <h3>功能说明</h3>
+        <ul class="help-list">
+          <li><strong>双语对照</strong>：每个原文段落后紧跟译文段落，标题格式为「原文 / 译文」</li>
+          <li><strong>同格式输出</strong>：EPUB 输出 EPUB，PDF 输出 PDF，DOCX 输出 DOCX，保持原始排版</li>
+          <li><strong>多进程并行</strong>：按分块数量自动并发，同时向大模型发起多个翻译请求，大幅提升速度</li>
+          <li><strong>智能分块</strong>：按 Markdown 结构（标题、段落、代码块等）切分，动态调整块大小</li>
+          <li><strong>断点续译</strong>：已完成的分块自动跳过，中断后可从断点继续，无需重新开始</li>
+          <li><strong>术语一致性</strong>：支持 glossary.json 统一全书专有名词译法，确保人名地名统一</li>
+          <li><strong>邻居上下文</strong>：翻译时注入相邻分块摘录，辅助代词与实体消歧</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>使用建议</h3>
+        <ul class="help-list">
+          <li>大文件（&gt;50MB / 章节数多）建议降低并发数并开启断点续译，耐心等待</li>
+          <li>特殊领域文献建议提前准备术语表 glossary.json，确保专业词汇准确</li>
+          <li>如需中英双向对照，可先输出中文版再以英文为源语反向翻译</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>账号与积分（v2.3）</h3>
+        <ul class="help-list">
+          <li>提交翻译任务前需<strong>登录</strong>；游客仅可浏览，不能提交任务或创建充值订单</li>
+          <li>计费口径：<strong>10 积分 / 本（加工）· 5 积分 / 本（书库下载）</strong>；注册成功一次性赠送 10 积分（每人一次）</li>
+          <li>充值套餐：1 元 = 10 积分；10 元 = 150 积分（含 50 赠送）</li>
+          <li>每笔充值生成订单号，支付成功仅入账一次；扣分流水绑定任务标识</li>
+          <li>个人中心可查看积分余额、明细、钱包套餐与最近任务；退出登录不清空积分与历史</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>双语书库（v2.4）</h3>
+        <ul class="help-list">
+          <li>书库按<strong>语言对分类</strong>（全部 / 英中双语 / 日中双语 / 法中双语，BR-30），每个分类下按<strong>阅读难度分级</strong>（初级 / 中级 / 高级，BR-31），可叠加关键词 / 学科 / 排序</li>
+          <li>语言对与难度分级由管理员在<strong>管理后台</strong>手工维护（Q-14 结论）；筛选不改变计费（BR-32）</li>
+          <li>书库已有现成双语版时<strong>直接下载 5 积分 / 本</strong>；自行上传加工为 <strong>10 积分 / 本</strong>，先搜书库可省一半</li>
+          <li>同一账号同一本书<strong>只扣一次积分</strong>，之后从「我的书架」再次下载免费（BR-26）</li>
+          <li>下载前需登录；下载记录写入书架，扣分流水以 <code>DL_</code> 前缀标识，任务扣费以 <code>TASK_</code> 前缀标识</li>
+          <li>书库目录、样章、下载文件均为原型 Mock；生产须服务端书库接口并完成版权审核（Q-13）</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>常见问题</h3>
+        <div class="qa-item">
+          <div class="qa-q">Q：支持哪些输入文件格式？</div>
+          <div class="qa-a">A：目前支持 PDF、DOCX、EPUB、TXT、MD、HTML 等常见文档格式。</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">Q：输出的文件保存在哪里？</div>
+          <div class="qa-a">A：默认保存在源文件同目录下，也可在「设置」中自定义输出文件夹路径。</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">Q：翻译过程中可以关闭窗口吗？</div>
+          <div class="qa-a">A：可以。工具支持断点续译，重新打开后点击「继续」即可从中断处恢复。</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">Q：如何保证术语翻译的一致性？</div>
+          <div class="qa-a">A：在设置中加载 glossary.json 术语表文件，工具会自动应用统一的专有名词译法。</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">Q：必须联网才能使用吗？</div>
+          <div class="qa-a">A：是的。翻译功能依赖大模型 API，需要网络连接才能正常工作。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== ABOUT MODAL ========== -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <h2>关于本程序</h2>
+      <button class="modal-close" onclick="closeModal('aboutModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom: 16px;">
+        <h3 style="font-size:15px;font-weight:600;">双语图书制作工具</h3>
+        <span class="version-badge">v1.0.0</span>
+      </div>
+
+      <div class="about-info-row">
+        <span class="about-label">版本号</span>
+        <span class="about-value">1.0.0</span>
+      </div>
+      <div class="about-info-row">
+        <span class="about-label">产品序列号</span>
+        <span class="about-value" style="font-family:monospace;font-size:12px;color:var(--text-hint);">BBLT-20260707-0001</span>
+      </div>
+      <div class="about-info-row">
+        <span class="about-label">开发团队</span>
+        <span class="about-value">AI Assistant Studio</span>
+      </div>
+      <div class="about-info-row">
+        <span class="about-label">技术架构</span>
+        <span class="about-value">分块 + 多进程并行 + 大模型调用</span>
+      </div>
+      <div class="about-info-row">
+        <span class="about-label">联系方式</span>
+        <span class="about-value" style="font-size:12px;">客服QQ：812520785 &nbsp;/&nbsp; 邮箱：support@example.com &nbsp;/&nbsp; 工作日 9:00~18:00</span>
+      </div>
+
+      <div class="about-footer">
+        双语图书制作工具 —— 将整本外文书一键转换为双语对照版本，保持原文排版格式，支持断点续译与术语一致性管理。
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+let uploadedFiles = [];
+
+// ============ TABS ============
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ============ MODAL ============
+function openSettings() { showOverlay('settingsModal'); closeHelpMenu(); }
+function openHelpDoc() { showOverlay('helpModal'); closeHelpMenu(); }
+function openAbout() { showOverlay('aboutModal'); closeHelpMenu(); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function showOverlay(id) { document.getElementById(id).classList.add('show'); }
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ============ FORMAT SELECTOR ============
+function selectFormat(btn, fmt) {
+  document.querySelectorAll('#formatGroup .format-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ============ FOLDER PICKER (simulated) ============
+function pickFolder() {
+  // In real app would use showDirectoryPicker() or native file dialog
+  const folders = ['D:/双语图书制作工具/output', 'C:/Users/Documents/BilingualBooks', '桌面/双语输出'];
+  const picked = prompt('输入输出文件夹路径（示例）：\n' + folders.join('\n') + '\n\n请输入路径：', 'D:/双语图书制作工具/output');
+  if (picked && picked.trim()) {
+    document.getElementById('outputFolder').value = picked.trim();
+  }
+}
+
+function pickGlossary() {
+  const path = prompt('输入术语表文件路径（glossary.json）：\n\n留空则取消', '');
+  if (path && path.trim()) document.getElementById('glossaryPath').value = path.trim();
+}
+
+// ============ HELP MENU ============
+function toggleHelpMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('helpDropdown');
+  const isOpen = dd.classList.contains('show');
+  closeHelpMenu();
+  if (!isOpen) dd.classList.add('show');
+}
+
+function closeHelpMenu() { document.getElementById('helpDropdown').classList.remove('show'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#helpDropdown') && !e.target.closest('#helpBtn')) closeHelpMenu();
+});
+
+// ============ FILE UPLOAD ============
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+document.getElementById('fileInput').addEventListener('change', e => handleFiles(e.target.files));
+
+function handleFiles(files) {
+  for (const f of files) {
+    if (!uploadedFiles.find(x => x.name === f.name && x.size === f.size)) {
+      uploadedFiles.push({
+        file: f,
+        name: f.name.replace(/\.[^.]+$/, ''),
+        ext: '.' + f.name.split('.').pop(),
+        size: formatSize(f.size),
+        lang: detectLang(f.name),
+        progress: 0, status: 'pending'
+      });
+    }
+  }
+  renderTable(); updateUploadUI();
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function detectLang(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  return { en: '英语', ja: '日语', ko: '韩语', de: '德语', fr: '法语', es: '西班牙语', ru: '俄语' }[ext] || '待检测';
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('fileTableBody');
+  if (uploadedFiles.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">&#128196;</div><div>暂无文件，请添加外语图书文档</div></div></td></tr>`;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('fileCount').textContent = '0';
+    return;
+  }
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('fileCount').textContent = uploadedFiles.length;
+
+  tbody.innerHTML = uploadedFiles.map((f, i) => `
+    <tr>
+      <td><span class="file-name">${escapeHtml(f.name)}</span><span class="file-ext">${f.ext}</span></td>
+      <td>${f.size}</td>
+      <td><span class="lang-badge">${f.lang}</span></td>
+      <td>${f.status==='processing'?`<div class="progress-bar"><div class="progress-fill" style="width:${f.progress}%"></div></div><span class="progress-text">${f.progress}%</span>`:f.status==='done'?'<span style="color:var(--success);font-size:12px;">已完成</span>':'<span style="color:var(--text-hint);font-size:12px;">等待中</span>'}</td>
+      <td><span class="status-badge status-${f.status}"><span class="status-dot"></span>${f.status==='pending'?'等待中':f.status==='processing'?'翻译中...':f.status==='done'?'已完成':'失败'}</span></td>
+      <td>
+        <div class="action-btns">
+          ${f.status==='done'?`<button class="btn-sm primary" onclick="downloadFile(${i})">下载</button>`:''}
+          <button class="btn-sm danger" onclick="removeFile(${i})">移除</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function updateUploadUI() {
+  const hasFiles = uploadedFiles.length > 0;
+  document.getElementById('uploadTitle').textContent = hasFiles
+    ? `已选择 ${uploadedFiles.length} 个文件，继续添加更多`
+    : '点击选择图书文件，或拖拽到此处';
+  document.getElementById('uploadSub').textContent = hasFiles
+    ? `总大小：${uploadedFiles.reduce((s,f)=>s+f.file.size,0)>1048576?(uploadedFiles.reduce((s,f)=>s+f.file.size,0)/1048576).toFixed(1)+' MB':(uploadedFiles.reduce((s,f)=>s+f.file.size,0)/1024).toFixed(0)+' KB'}`
+    : '支持多文件批量上传，自动识别语言';
+  document.getElementById('featureTags').style.display = hasFiles ? 'flex' : 'none';
+}
+
+function removeFile(i) { uploadedFiles.splice(i,1); renderTable(); updateUploadUI(); }
+function downloadFile(i) { alert(`正在下载：${uploadedFiles[i].name}_双语版${uploadedFiles[i].ext}`); }
+
+// Simulate processing（v2.3：登录门禁 + 10 积分/本 扣费，FR-A12 / FR-C15 / BR-24）
+function startProcessing() {
+  if (uploadedFiles.length === 0) return;
+  // 受保护操作：必须已登录且非游客（AC-18）
+  if (!DeskDB.requireSession('提交图书翻译任务')) return;
+  const pending = uploadedFiles.filter(f=>f.status!=='done');
+  if (pending.length === 0) { dToast('没有待处理的文件'); return; }
+
+  const totalCost = pending.length * RULES.processCost;
+  if (DeskDB.getCredits() < totalCost) {
+    dToast('积分不足：本次需 ' + totalCost + ' 积分，当前余额 ' + DeskDB.getCredits() + ' 积分');
+    dOpenWallet();
+    return;
+  }
+  // 扣费并绑定任务标识（FR-C15）
+  const taskRef = 'TASK_' + Date.now();
+  if (!DeskDB.consumeCredits(totalCost, taskRef, '加工消耗：' + pending.length + ' 本')) { dToast('积分扣除失败'); return; }
+  DeskDB.addHistory({
+    name: '批量翻译任务', count: pending.length, cost: totalCost,
+    time: dFmtTime(new Date()), refId: taskRef, status: 'processing'
+  });
+  dRefreshHeader();
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20"/></svg> 处理中...';
+
+  let completed = 0;
+  pending.forEach((f, i) => {
+    const idx = uploadedFiles.indexOf(f);
+    f.status = 'processing';
+    simulateProgress(idx, () => {
+      f.status = 'done'; completed++;
+      renderTable();
+      if (completed >= pending.length) {
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 全部完成';
+      }
+    });
+  });
+
+  setTimeout(() => document.querySelectorAll('.step')[1].classList.add('active'), 300);
+  setTimeout(() => document.querySelectorAll('.step')[2].classList.add('active'), 800);
+  renderTable();
+}
+
+function simulateProgress(idx, onComplete) {
+  let prog = 0;
+  const interval = setInterval(() => {
+    prog += Math.random()*15+5;
+    if (prog>=100){prog=100;clearInterval(interval);uploadedFiles[idx].progress=100;onComplete();}
+    else uploadedFiles[idx].progress=Math.round(prog);
+    renderTable();
+  }, 400+Math.random()*300);
+}
+
+const s=document.createElement('style');s.textContent=`.spin{animation:spin 1s linear infinite;}@keyframes spin{to{transform:rotate(360deg)}}`;document.head.appendChild(s);
+
+// ESC close modals
+document.addEventListener('keydown', e => { if(e.key==='Escape'){['settingsModal','helpModal','aboutModal','authModal','accountModal','walletModal','rechargeModal','recordsModal','libraryModal','bookModal','shelfModal'].forEach(id=>closeModal(id));closeHelpMenu();}} );
+</script>
+
+<!-- ============================================================
+     v2.3 账号 / 积分 / 双语书库 · 模态层（桌面端以模态承载，功能与移动端页面等价）
+     ============================================================ -->
+<!-- 登录 / 注册 -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal" style="width:460px;">
+    <div class="modal-header">
+      <h2 id="authTitle">账号登录</h2>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="dSwitchAuthMode('login')">账号密码登录</button>
+        <button class="auth-tab" id="tabRegister" onclick="dSwitchAuthMode('register')">注册新账号</button>
+      </div>
+      <div class="auth-panel" id="panelLogin">
+        <label class="field-label">用户名</label>
+        <input class="field-input" id="loginUsername" placeholder="3–20 位字母 / 数字 / 下划线" autocomplete="off">
+        <label class="field-label">密码</label>
+        <input class="field-input" id="loginPassword" type="password" placeholder="6–20 位">
+        <div class="auth-link-row">还没有账号？<a href="javascript:void(0)" onclick="dSwitchAuthMode('register')">立即注册</a></div>
+        <button class="btn-ghost btn-block" onclick="dLoginWechatMock()">模拟微信扫码登录（首次自动注册）</button>
+      </div>
+      <div class="auth-panel" id="panelRegister" hidden>
+        <label class="field-label">用户名</label>
+        <input class="field-input" id="regUsername" placeholder="3–20 位字母 / 数字 / 下划线" autocomplete="off">
+        <label class="field-label">昵称（可选）</label>
+        <input class="field-input" id="regNick" placeholder="默认「新用户」">
+        <label class="field-label">密码</label>
+        <input class="field-input" id="regPassword" type="password" placeholder="6–20 位">
+        <label class="field-label">确认密码</label>
+        <input class="field-input" id="regConfirm" type="password" placeholder="再次输入密码">
+        <div class="auth-link-row">已有账号？<a href="javascript:void(0)" onclick="dSwitchAuthMode('login')">返回登录</a></div>
+      </div>
+      <label class="auth-agree"><input type="checkbox" id="authAgree" onchange="dSyncAuthSubmit()"> 我已阅读并同意《用户协议》与《隐私政策》</label>
+      <div class="field-error" id="authError" hidden></div>
+      <button class="btn-primary btn-block" id="authSubmit" onclick="dSubmitAuth()" disabled>登录</button>
+      <button class="btn-ghost btn-block" onclick="dEnterGuest()">先以游客身份浏览</button>
+      <div class="auth-note">新用户注册成功一次性赠送 10 积分；游客仅可浏览，不能提交翻译任务或充值。原型账号与密码为演示用明文，生产必须由服务端加密存储与校验。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 个人中心 -->
+<div class="modal-overlay" id="accountModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h2>个人中心</h2>
+      <button class="modal-close" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="wallet-card">
+        <div class="wallet-card-label" id="acctLabel">未登录</div>
+        <div class="wallet-balance"><strong id="acctCredits">—</strong><span>积分</span></div>
+        <div class="wallet-card-rule">10 积分 / 本（加工）· 5 积分 / 本（书库下载）</div>
+        <button class="btn-primary" onclick="dOpenWallet()">充值积分</button>
+      </div>
+      <div class="acct-section-title">账号与积分</div>
+      <div class="acct-grid">
+        <button class="acct-entry" onclick="dOpenWallet()"><strong>钱包与套餐</strong><span>查看套餐并创建充值订单</span></button>
+        <button class="acct-entry" onclick="dOpenRecords()"><strong>积分明细</strong><span>赠分 / 充值 / 消耗 / 退回</span></button>
+        <button class="acct-entry" onclick="dOpenShelf()"><strong>我的书架</strong><span>已下载双语书 · 再次下载免费</span></button>
+        <button class="acct-entry" onclick="closeModal('accountModal'); openSettings();"><strong>输出设置与翻译参数</strong><span>格式 / 输出地址 / 并发 / 术语表</span></button>
+        <button class="acct-entry" onclick="closeModal('accountModal'); openHelpDoc();"><strong>帮助与关于</strong><span>计费规则与常见问题</span></button>
+      </div>
+      <div class="acct-section-title">最近任务</div>
+      <div class="acct-recent" id="acctRecent"></div>
+      <div class="acct-actions">
+        <button class="btn-ghost" onclick="dClearLocalData()">清理本地数据</button>
+        <button class="btn-ghost" onclick="dDoLogout()">退出登录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 钱包与套餐 -->
+<div class="modal-overlay" id="walletModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h2>钱包与套餐</h2>
+      <button class="modal-close" onclick="closeModal('walletModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="wallet-card">
+        <div class="wallet-card-label">当前积分余额</div>
+        <div class="wallet-balance"><strong id="walletCredits">0</strong><span>积分</span></div>
+        <div class="wallet-card-rule">10 积分 / 本（加工）· 5 积分 / 本（书库下载）</div>
+      </div>
+      <div class="acct-section-title">选择充值套餐</div>
+      <div class="pkg-list" id="pkgList"></div>
+      <div class="auth-note">充值需先登录；每笔订单生成订单号，支付成功仅入账一次。此处为原型模拟支付，不产生真实扣款。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 充值订单确认 -->
+<div class="modal-overlay" id="rechargeModal">
+  <div class="modal" style="width:460px;">
+    <div class="modal-header">
+      <h2>确认充值订单</h2>
+      <button class="modal-close" onclick="closeModal('rechargeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="order-box" id="orderBox"></div>
+      <button class="btn-primary btn-block" id="payBtn" onclick="dConfirmRecharge()">确认支付（模拟）</button>
+      <button class="btn-ghost btn-block" onclick="dOpenWallet()">返回钱包</button>
+      <button class="btn-ghost btn-block" onclick="dCancelRecharge()">取消订单</button>
+      <div class="auth-note">重复点击「确认支付」只会入账一次（AC-20）；生产环境由支付回调发货，余额以服务端为准。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 积分明细 -->
+<div class="modal-overlay" id="recordsModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h2>积分明细</h2>
+      <button class="modal-close" onclick="closeModal('recordsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-filter="all" onclick="dSwitchRecordFilter('all',this)">全部</button>
+        <button class="auth-tab" data-filter="gain" onclick="dSwitchRecordFilter('gain',this)">获取</button>
+        <button class="auth-tab" data-filter="consume" onclick="dSwitchRecordFilter('consume',this)">消耗</button>
+      </div>
+      <div id="recordList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== v2.3 双语书库（SCR-016 / SCR-017） ========== -->
+<div class="modal-overlay" id="libraryModal">
+  <div class="modal wide lib-wide">
+    <div class="modal-header">
+      <h2>双语书库 <span style="font-size:12px;font-weight:400;color:var(--text-hint)">· 先搜书库，省一半积分</span></h2>
+      <button class="modal-close" onclick="closeModal('libraryModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="lib-toolbar">
+        <input class="field-input lib-search" id="libKeyword" placeholder="搜索书名 / 原书名 / 作者" oninput="dOnLibSearch(this)">
+        <select class="lib-sort" id="libSort" onchange="dOnLibSort(this)">
+          <option value="hot">最多下载</option>
+          <option value="rating">评分最高</option>
+          <option value="new">最新年份</option>
+        </select>
+        <button class="hdr-nav-btn" onclick="dOpenShelf()">📚 我的书架</button>
+      </div>
+      <div class="lib-pair-tabs" id="libPairTabs"></div>
+      <div class="lib-level-bar" id="libLevelBar"></div>
+      <div class="lib-chips" id="libChips"></div>
+      <div class="lib-compare">
+        <span>共 <strong id="libCount">0</strong> 本双语书 · 筛选不改变计费（BR-32）</span>
+        <span>书库下载 <strong>5 积分 / 本</strong></span>
+        <span>上传加工 <strong>10 积分 / 本</strong></span>
+        <span>同一本重复下载 <strong>免费</strong></span>
+      </div>
+      <div id="libResult"></div>
+      <div class="auth-note" style="margin-top:12px">书库目录、样章与下载地址均为原型 Mock；生产须由服务端书库接口提供并完成版权审核（Q-13）。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 图书详情（SCR-018） -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal" style="width:620px;">
+    <div class="modal-header">
+      <h2>图书详情</h2>
+      <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    </div>
+    <div class="modal-body" id="bookBody" style="max-height:60vh;overflow-y:auto;"></div>
+    <div style="padding:0 20px 20px;display:flex;gap:10px;">
+      <button class="btn-primary btn-block" id="bookDownloadBtn">下载双语版</button>
+      <button class="btn-ghost" onclick="dOpenLibrary()">返回书库</button>
+    </div>
+  </div>
+</div>
+
+<!-- 我的书架（SCR-019） -->
+<div class="modal-overlay" id="shelfModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h2>我的书架</h2>
+      <button class="modal-close" onclick="closeModal('shelfModal')">✕</button>
+    </div>
+    <div class="modal-body" id="shelfBody" style="max-height:56vh;overflow-y:auto;"></div>
+    <div style="padding:0 20px 20px;"><button class="btn-ghost btn-block" onclick="dOpenLibrary()">去书库逛逛</button></div>
+  </div>
+</div>
+
+
+<script>
+/* =========================================================
+   桌面端原型 v2.4 · 账号 / 积分 / 双语书库（与 PC Web 多页版同源对齐）
+   与移动端 v2.4 口径一致（唯一基准 wechat_app/app.js；h5/common.js 已归档只读）：
+   注册赠分幂等 / 7 天会话 / 登录门禁 / 充值订单幂等 / 扣费 ref_id
+   计费 BR-28：加工 10 积分 / 本（processCost）· 书库下载 5 积分 / 本（downloadCost）
+   书库数据内联自 prototype/shared/library_books.js；下载幂等 BR-26（library_downloads）
+   全部为原型 Mock；生产须服务端加密存储密码、JWT 校验、权威余额与支付回调。
+   ========================================================= */
+var RULES = {
+  processCost: 10,          // 10 积分 / 本（上传加工，BR-24；Q-10 结论，与服务端 cost_per_book=10 一致）
+  downloadCost: 5,          // 5 积分 / 本（书库下载，BR-25）
+  translateCost: 10,        // 兼容别名：v2.3 起一律以 processCost 为准（旧 2 积分口径作废）
+  newUserGift: 10,          // 注册赠分 n 由后台动态配置（Q-12 已结论），10 为原型示例值
+  packages: [
+    { id: 'p1', price: 1, credits: 10, bonus: 0, label: '1 元 = 10 积分' },
+    { id: 'p2', price: 10, credits: 150, bonus: 50, label: '10 元 = 150 积分（含 50 赠送）' }
+  ]
+};
+
+/* ===== 双语书库 Mock 数据（内联自 prototype/shared/library_books.js · v2.4 规范数据源，20 本） ===== */
+/* =========================================================
+   双语书库 Mock 数据 · 规范源同步副本（v2.4）
+   - 与 prototype/shared/library_books.js 逐字段一致
+   - 一级分类 pair（语言对）/ 二级分级 level（难度），category 降级为学科标签
+   - 维护口径（Q-14 已结论）：pair 与 level 由管理员在管理后台手工维护，原型为内置 Mock
+   - 生产环境由服务端书库接口提供（检索 / 分页 / 版权状态 / 下载地址），见 Q-13
+   ========================================================= */
+var LIBRARY_BOOKS = [
+  {
+    "id": "BK001",
+    "title": "傲慢与偏见",
+    "titleOriginal": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "category": "文学小说",
+    "lang": "英语",
+    "year": 1813,
+    "summary": "19 世纪英国乡绅社会的婚恋与偏见，逐段中英对照，适合精读。",
+    "chapters": [
+      "第一章 尼日斐花园",
+      "第二章 彬格莱先生",
+      "第三章 麦里屯舞会"
+    ],
+    "sample": [
+      {
+        "en": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+        "zh": "凡是有钱的单身汉，总想娶位太太，这已经成了一条举世公认的真理。"
+      },
+      {
+        "en": "I have been meditating on the very great pleasure which a pair of fine eyes in the face of a pretty woman can bestow.",
+        "zh": "我一直在想，一张漂亮脸蛋上的一双美眼，能给人带来多大的快乐。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 2.4,
+    "downloads": 12840,
+    "rating": 4.9,
+    "coverBg": "#f7d9cf",
+    "coverIcon": "🌹",
+    "pair": "英中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK002",
+    "title": "了不起的盖茨比",
+    "titleOriginal": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "category": "文学小说",
+    "lang": "英语",
+    "year": 1925,
+    "summary": "爵士时代与美国梦的破碎，双语对照保留原作修辞节奏。",
+    "chapters": [
+      "第一章 东卵与西卵",
+      "第二章 灰烬谷",
+      "第三章 长岛的宴会"
+    ],
+    "sample": [
+      {
+        "en": "In my younger and more vulnerable years my father gave me some advice.",
+        "zh": "在我年轻、更容易受伤的岁月里，父亲给过我一些忠告。"
+      },
+      {
+        "en": "So we beat on, boats against the current, borne back ceaselessly into the past.",
+        "zh": "于是我们继续奋力向前，逆水行舟，被不断地推回往昔。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 1.8,
+    "downloads": 9630,
+    "rating": 4.7,
+    "coverBg": "#d7e7f5",
+    "coverIcon": "🥂",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK003",
+    "title": "计算机程序的构造和解释",
+    "titleOriginal": "Structure and Interpretation of Computer Programs",
+    "author": "Abelson & Sussman",
+    "category": "计算机",
+    "lang": "英语",
+    "year": 1996,
+    "summary": "SICP 经典教材双语版，代码与术语保持原貌，段落级对照。",
+    "chapters": [
+      "第 1 章 构造过程抽象",
+      "第 2 章 构造数据抽象",
+      "第 3 章 模块化与对象"
+    ],
+    "sample": [
+      {
+        "en": "A computational process is indeed much like a sorcerer's idea of a spirit.",
+        "zh": "计算过程确实很像巫师心目中的精灵。"
+      },
+      {
+        "en": "Programs must be written for people to read, and only incidentally for machines to execute.",
+        "zh": "程序首先是写给人读的，只是顺便让机器执行。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 6.7,
+    "downloads": 7210,
+    "rating": 4.9,
+    "coverBg": "#dcd6f7",
+    "coverIcon": "💻",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK004",
+    "title": "设计模式",
+    "titleOriginal": "Design Patterns",
+    "author": "Erich Gamma 等",
+    "category": "计算机",
+    "lang": "英语",
+    "year": 1994,
+    "summary": "GoF 23 种设计模式双语对照，UML 说明保留英文术语。",
+    "chapters": [
+      "第 1 章 引言",
+      "第 2 章 创建型模式",
+      "第 3 章 结构型模式"
+    ],
+    "sample": [
+      {
+        "en": "Program to an interface, not an implementation.",
+        "zh": "针对接口编程，而不是针对实现编程。"
+      },
+      {
+        "en": "Favor object composition over class inheritance.",
+        "zh": "优先使用对象组合，而不是类继承。"
+      }
+    ],
+    "formats": [
+      "pdf",
+      "epub"
+    ],
+    "sizeMB": 8.2,
+    "downloads": 6850,
+    "rating": 4.8,
+    "coverBg": "#d3e9dd",
+    "coverIcon": "🧩",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK005",
+    "title": "国富论",
+    "titleOriginal": "The Wealth of Nations",
+    "author": "Adam Smith",
+    "category": "经济管理",
+    "lang": "英语",
+    "year": 1776,
+    "summary": "古典经济学奠基作，长段落按语义分块后逐段双语对照。",
+    "chapters": [
+      "第一篇 论劳动生产力",
+      "第二篇 论资本",
+      "第三篇 论不同国家的财富增长"
+    ],
+    "sample": [
+      {
+        "en": "The greatest improvement in the productive powers of labour seems to have been the effects of the division of labour.",
+        "zh": "劳动生产力上最大的增进，似乎都是分工的结果。"
+      },
+      {
+        "en": "It is not from the benevolence of the butcher, the brewer, or the baker that we expect our dinner.",
+        "zh": "我们的晚餐并非来自屠夫、酿酒师或面包师的仁慈。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 9.6,
+    "downloads": 5120,
+    "rating": 4.6,
+    "coverBg": "#f2e2c4",
+    "coverIcon": "📈",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK006",
+    "title": "精益创业",
+    "titleOriginal": "The Lean Startup",
+    "author": "Eric Ries",
+    "category": "经济管理",
+    "lang": "英语",
+    "year": 2011,
+    "summary": "构建—衡量—学习循环，双语版适合创业课程案例精读。",
+    "chapters": [
+      "第 1 章 开端",
+      "第 2 章 定义",
+      "第 3 章 学习"
+    ],
+    "sample": [
+      {
+        "en": "A startup is a human institution designed to create a new product or service under conditions of extreme uncertainty.",
+        "zh": "新创企业是一种在极端不确定条件下开发新产品或服务的人类组织。"
+      },
+      {
+        "en": "The only way to win is to learn faster than anyone else.",
+        "zh": "唯一的取胜之道，就是比任何人都学得更快。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 3.1,
+    "downloads": 8340,
+    "rating": 4.7,
+    "coverBg": "#f8d7d7",
+    "coverIcon": "🚀",
+    "pair": "英中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK007",
+    "title": "史记选译",
+    "titleOriginal": "Records of the Grand Historian (Selected)",
+    "author": "Sima Qian",
+    "category": "历史人文",
+    "lang": "英语",
+    "year": 1993,
+    "summary": "英译史记名篇回译对照，人名地名采用统一术语表。",
+    "chapters": [
+      "项羽本纪",
+      "陈涉世家",
+      "廉颇蔺相如列传"
+    ],
+    "sample": [
+      {
+        "en": "The world had long been weary of war.",
+        "zh": "天下苦战久矣。"
+      },
+      {
+        "en": "A man of great ambition need not concern himself with small matters.",
+        "zh": "大行不顾细谨，大礼不辞小让。"
+      }
+    ],
+    "formats": [
+      "pdf",
+      "epub"
+    ],
+    "sizeMB": 4.5,
+    "downloads": 3210,
+    "rating": 4.8,
+    "coverBg": "#e7dcc8",
+    "coverIcon": "🏛️",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK008",
+    "title": "全球通史",
+    "titleOriginal": "A Global History",
+    "author": "L. S. Stavrianos",
+    "category": "历史人文",
+    "lang": "英语",
+    "year": 1970,
+    "summary": "从史前到 20 世纪的全球视角通史，章节级双语对照。",
+    "chapters": [
+      "第一编 史前人类",
+      "第二编 古典文明",
+      "第三编 中世纪文明"
+    ],
+    "sample": [
+      {
+        "en": "The task is not to see what has never been seen before, but to think what has never been thought about what is seen every day.",
+        "zh": "任务不是去看从未见过之物，而是去思考司空见惯之物中从未被想过的一面。"
+      },
+      {
+        "en": "History is the record of human interaction with environment.",
+        "zh": "历史是人类与环境相互作用的记录。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 11.3,
+    "downloads": 4470,
+    "rating": 4.6,
+    "coverBg": "#dce6d5",
+    "coverIcon": "🌍",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK009",
+    "title": "新概念英语 第三册",
+    "titleOriginal": "New Concept English 3",
+    "author": "L. G. Alexander",
+    "category": "语言学习",
+    "lang": "英语",
+    "year": 1967,
+    "summary": "经典精读教材，逐句双语对照并标注重点句型。",
+    "chapters": [
+      "Lesson 1 A puma at large",
+      "Lesson 2 Thirteen equals one",
+      "Lesson 3 An unknown goddess"
+    ],
+    "sample": [
+      {
+        "en": "Pumas are large, cat-like animals which are found in America.",
+        "zh": "美洲狮是一种体形似猫的大动物，产于美洲。"
+      },
+      {
+        "en": "Our vicar is always raising money for one cause or another.",
+        "zh": "我们的牧师总是在为各种事情筹款。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 2.9,
+    "downloads": 15620,
+    "rating": 4.9,
+    "coverBg": "#d9e8f7",
+    "coverIcon": "📖",
+    "pair": "英中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK010",
+    "title": "大家的日语 中级",
+    "titleOriginal": "みんなの日本語 中級",
+    "author": "スリーエーネットワーク",
+    "category": "语言学习",
+    "lang": "日语",
+    "year": 2005,
+    "summary": "日中对照中级教材，会话与读解文逐段对照。",
+    "chapters": [
+      "第 1 課 あいさつ",
+      "第 2 課 仕事の依頼",
+      "第 3 課 新聞記事"
+    ],
+    "sample": [
+      {
+        "en": "日本語の勉強は楽しいですか。",
+        "zh": "学习日语开心吗？"
+      },
+      {
+        "en": "この本は読めば読むほどおもしろくなります。",
+        "zh": "这本书越读越有意思。"
+      }
+    ],
+    "formats": [
+      "pdf",
+      "epub"
+    ],
+    "sizeMB": 5.1,
+    "downloads": 5890,
+    "rating": 4.7,
+    "coverBg": "#f7dfe7",
+    "coverIcon": "🗾",
+    "pair": "日中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK011",
+    "title": "时间简史",
+    "titleOriginal": "A Brief History of Time",
+    "author": "Stephen Hawking",
+    "category": "自然科学",
+    "lang": "英语",
+    "year": 1988,
+    "summary": "宇宙起源与黑洞科普经典，专业术语经术语表统一。",
+    "chapters": [
+      "第 1 章 我们的宇宙图像",
+      "第 2 章 空间和时间",
+      "第 3 章 膨胀的宇宙"
+    ],
+    "sample": [
+      {
+        "en": "The universe is not a fixed thing but an evolving process.",
+        "zh": "宇宙并非静止之物，而是一个不断演化的过程。"
+      },
+      {
+        "en": "A well-known scientist once gave a public lecture on astronomy.",
+        "zh": "一位著名科学家曾做过一次关于天文学公开演讲。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 4.2,
+    "downloads": 11200,
+    "rating": 4.8,
+    "coverBg": "#d5d9f2",
+    "coverIcon": "🌌",
+    "pair": "英中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK012",
+    "title": "自私的基因",
+    "titleOriginal": "The Selfish Gene",
+    "author": "Richard Dawkins",
+    "category": "自然科学",
+    "lang": "英语",
+    "year": 1976,
+    "summary": "基因视角的进化论科普，双语对照保留论证层次。",
+    "chapters": [
+      "第 1 章 为什么是基因",
+      "第 2 章 复制因子",
+      "第 3 章 不朽的螺旋圈"
+    ],
+    "sample": [
+      {
+        "en": "We are survival machines, robot vehicles blindly programmed to preserve the selfish molecules known as genes.",
+        "zh": "我们是生存机器，是被盲目编程用来保存那些名为基因的自私分子的机器人载体。"
+      },
+      {
+        "en": "The argument of this book is that we, and all other animals, are machines created by our genes.",
+        "zh": "本书的论点是：我们以及所有其他动物，都是由我们的基因所创造的机器。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 3.8,
+    "downloads": 6730,
+    "rating": 4.8,
+    "coverBg": "#dcefe9",
+    "coverIcon": "🧬",
+    "pair": "英中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK013",
+    "title": "新概念英语 第一册",
+    "titleOriginal": "New Concept English 1",
+    "author": "L. G. Alexander",
+    "category": "语言学习",
+    "lang": "英语",
+    "year": 1967,
+    "summary": "零基础入门教材，短句逐句对照并标注高频词，适合初级精读。",
+    "chapters": [
+      "Lesson 1 Excuse me!",
+      "Lesson 2 Is this your handbag?",
+      "Lesson 3 Sorry sir."
+    ],
+    "sample": [
+      {
+        "en": "Excuse me! Yes? Is this your handbag?",
+        "zh": "对不起！什么事？这是您的手提包吗？"
+      },
+      {
+        "en": "Thank you very much.",
+        "zh": "非常感谢。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 1.6,
+    "downloads": 18920,
+    "rating": 4.9,
+    "coverBg": "#e0f2fe",
+    "coverIcon": "🔤",
+    "pair": "英中双语",
+    "level": "初级"
+  },
+  {
+    "id": "BK014",
+    "title": "夏洛的网",
+    "titleOriginal": "Charlotte's Web",
+    "author": "E. B. White",
+    "category": "文学小说",
+    "lang": "英语",
+    "year": 1952,
+    "summary": "温暖易读的儿童文学，句子短、词汇高频，是初级双语阅读的经典起点。",
+    "chapters": [
+      "第 1 章 早饭前",
+      "第 2 章 威尔伯",
+      "第 3 章 逃跑"
+    ],
+    "sample": [
+      {
+        "en": "Where's Papa going with that ax?",
+        "zh": "爸爸拿着那把斧头要去哪儿？"
+      },
+      {
+        "en": "It is a very simple story about a pig and a spider, and friendship.",
+        "zh": "这是一个关于小猪、蜘蛛与友谊的很简单故事。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 1.9,
+    "downloads": 10240,
+    "rating": 4.8,
+    "coverBg": "#fef3c7",
+    "coverIcon": "🕸️",
+    "pair": "英中双语",
+    "level": "初级"
+  },
+  {
+    "id": "BK015",
+    "title": "小王子（英文版）",
+    "titleOriginal": "The Little Prince",
+    "author": "Antoine de Saint-Exupéry",
+    "category": "文学小说",
+    "lang": "英语",
+    "year": 1943,
+    "summary": "英文转译本逐句对照，篇幅短、句式简单，适合初级读者建立双语阅读习惯。",
+    "chapters": [
+      "第 1 章 一幅画",
+      "第 2 章 沙漠里的相遇",
+      "第 3 章 来自哪颗星球"
+    ],
+    "sample": [
+      {
+        "en": "Once when I was six years old I saw a magnificent picture in a book.",
+        "zh": "我六岁的时候，在一本书里看到过一幅壮丽的图画。"
+      },
+      {
+        "en": "What is essential is invisible to the eye.",
+        "zh": "真正重要的东西，用眼睛是看不见的。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 1.2,
+    "downloads": 17360,
+    "rating": 4.9,
+    "coverBg": "#dbeafe",
+    "coverIcon": "🌹",
+    "pair": "英中双语",
+    "level": "初级"
+  },
+  {
+    "id": "BK016",
+    "title": "大家的日语 初级",
+    "titleOriginal": "みんなの日本語 初級",
+    "author": "スリーエーネットワーク",
+    "category": "语言学习",
+    "lang": "日语",
+    "year": 1998,
+    "summary": "五十音起步的日中对照教材，假名标注与逐句译文，适合日语零基础。",
+    "chapters": [
+      "第 1 課 わたしは 学生です",
+      "第 2 課 これは 本です",
+      "第 3 課 今 何時ですか"
+    ],
+    "sample": [
+      {
+        "en": "わたしは 学生です。",
+        "zh": "我是学生。"
+      },
+      {
+        "en": "これは わたしの 本です。",
+        "zh": "这是我的书。"
+      }
+    ],
+    "formats": [
+      "pdf",
+      "epub"
+    ],
+    "sizeMB": 3.4,
+    "downloads": 9120,
+    "rating": 4.7,
+    "coverBg": "#fce7f3",
+    "coverIcon": "🎌",
+    "pair": "日中双语",
+    "level": "初级"
+  },
+  {
+    "id": "BK017",
+    "title": "挪威的森林",
+    "titleOriginal": "ノルウェイの森",
+    "author": "村上春樹",
+    "category": "文学小说",
+    "lang": "日语",
+    "year": 1987,
+    "summary": "现代日本文学长篇，长段落与细腻心理描写，适合高级日语精读。",
+    "chapters": [
+      "第 1 章 三十七歳の秋",
+      "第 2 章 過去の風景",
+      "第 3 章 直子との再会"
+    ],
+    "sample": [
+      {
+        "en": "僕は三十七歳で、そのときボーイング747のシートに座っていた。",
+        "zh": "我三十七岁，那时正坐在波音 747 的座位上。"
+      },
+      {
+        "en": "死は生の対極としてではなく、その一部として存在している。",
+        "zh": "死并非生的对立面，而是作为生的一部分存在着。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 4.8,
+    "downloads": 7620,
+    "rating": 4.8,
+    "coverBg": "#e0e7ff",
+    "coverIcon": "🌲",
+    "pair": "日中双语",
+    "level": "高级"
+  },
+  {
+    "id": "BK018",
+    "title": "小王子（法文版）",
+    "titleOriginal": "Le Petit Prince",
+    "author": "Antoine de Saint-Exupéry",
+    "category": "文学小说",
+    "lang": "法语",
+    "year": 1943,
+    "summary": "法语原文逐句对照，短句与基础语法，法中双语初级入门首选。",
+    "chapters": [
+      "Chapitre I Le dessin",
+      "Chapitre II La rencontre",
+      "Chapitre III La planète"
+    ],
+    "sample": [
+      {
+        "en": "Lorsque j'avais six ans, j'ai vu une magnifique image dans un livre.",
+        "zh": "我六岁的时候，在一本书里看到过一幅壮丽的图画。"
+      },
+      {
+        "en": "On ne voit bien qu'avec le cœur.",
+        "zh": "只有用心才能看得清楚。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 1.3,
+    "downloads": 5860,
+    "rating": 4.9,
+    "coverBg": "#fef9c3",
+    "coverIcon": "⭐",
+    "pair": "法中双语",
+    "level": "初级"
+  },
+  {
+    "id": "BK019",
+    "title": "悲惨世界（节译）",
+    "titleOriginal": "Les Misérables (extraits)",
+    "author": "Victor Hugo",
+    "category": "文学小说",
+    "lang": "法语",
+    "year": 1862,
+    "summary": "经典长篇节译，段落级法中对照，从句与叙述层次适中，适合中级进阶。",
+    "chapters": [
+      "第一部 芳汀 · 卷一",
+      "第一部 芳汀 · 卷二",
+      "第二部 珂赛特 · 卷一"
+    ],
+    "sample": [
+      {
+        "en": "Tant qu'il y aura sur la terre ignorance et misère, des livres de cette nature pourront ne pas être inutiles.",
+        "zh": "只要世上还存在愚昧与贫困，这类书籍就不会是没有用处的。"
+      },
+      {
+        "en": "Il n'y a rien de plus terrible que la joie d'un homme qui a longtemps souffert.",
+        "zh": "没有什么比一个长期受苦的人的喜悦更令人心惊。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 7.4,
+    "downloads": 3980,
+    "rating": 4.7,
+    "coverBg": "#ede9fe",
+    "coverIcon": "📜",
+    "pair": "法中双语",
+    "level": "中级"
+  },
+  {
+    "id": "BK020",
+    "title": "追忆似水年华（选段）",
+    "titleOriginal": "À la recherche du temps perdu (extraits)",
+    "author": "Marcel Proust",
+    "category": "文学小说",
+    "lang": "法语",
+    "year": 1913,
+    "summary": "长句、嵌套从句与密集修辞，法中双语高阶精读的代表性文本。",
+    "chapters": [
+      "第一卷 在斯万家那边 · 开篇",
+      "第一卷 贡布雷",
+      "第二卷 在少女们身旁"
+    ],
+    "sample": [
+      {
+        "en": "Longtemps, je me suis couché de bonne heure.",
+        "zh": "在很长一段时期里，我都是很早就上床睡了。"
+      },
+      {
+        "en": "La vraie vie, la vie enfin découverte et éclaircie, la seule vie par conséquent pleinement vécue, c'est la littérature.",
+        "zh": "真正的生活、终于被揭示与照亮的生活，因而也是唯一被充分体验过的生活，就是文学。"
+      }
+    ],
+    "formats": [
+      "epub",
+      "pdf"
+    ],
+    "sizeMB": 9.1,
+    "downloads": 2410,
+    "rating": 4.6,
+    "coverBg": "#e8eaf6",
+    "coverIcon": "🕰️",
+    "pair": "法中双语",
+    "level": "高级"
+  }
+];
+
+var LIBRARY_PAIRS = ["全部", "英中双语", "日中双语", "法中双语"];
+
+var LIBRARY_LEVELS = ["初级", "中级", "高级"];
+
+var LEVEL_NOTES = {
+  "初级": "短句为主、高频词汇、逐句对照，适合入门精读",
+  "中级": "段落级对照、常见从句与习语，适合有基础的读者",
+  "高级": "长段落、专业术语与修辞密集，适合进阶研读"
+};
+
+var SUBJECT_TAGS = ["全部学科", "文学小说", "计算机", "经济管理", "历史人文", "语言学习", "自然科学"];
+
+
+
+// 学科标签别名：v2.4 起 category 降级为学科标签，保留常量名兼容旧引用
+
+var LIBRARY_CATEGORIES = SUBJECT_TAGS;
+
+var AUTH_RULES = { pattern: /^[A-Za-z0-9_]+$/, min: 3, max: 20, pwdMin: 6, pwdMax: 20, days: 7 };
+var WECHAT_MOCK_OPENID = 'mock_wx_openid_demo';
+var DKEYS = ['credits','local_users','session','isLoggedIn','userInfo','giftedUserIds','rechargeOrders','creditRecords','history','library_downloads'];
+
+function dLsGet(k, def) { try { var v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
+function dLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function dFmtTime(d) {
+  var p = function (n) { return n < 10 ? '0' + n : n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+var DeskDB = {
+  /* ===== 积分余额 ===== */
+  getCredits: function () { return Number(dLsGet('credits', 0)) || 0; },
+  setCredits: function (n) { dLsSet('credits', n); return n; },
+  initCredits: function () { if (localStorage.getItem('credits') === null) this.setCredits(0); },
+
+  /* ===== 原型账号表（Mock，生产必须服务端 + bcrypt） ===== */
+  getUsers: function () { return dLsGet('local_users', []) || []; },
+  saveUsers: function (l) { dLsSet('local_users', l); },
+
+  /* ===== 注册赠分幂等（BR-19） ===== */
+  getGifted: function () { return dLsGet('giftedUserIds', []) || []; },
+  isGifted: function (id) { return this.getGifted().indexOf(id) >= 0; },
+  markGifted: function (id) {
+    var ids = this.getGifted();
+    if (ids.indexOf(id) < 0) { ids.push(id); dLsSet('giftedUserIds', ids); }
+  },
+  grantRegisterGift: function (userId) {
+    if (this.isGifted(userId)) return false;
+    var after = this.getCredits() + RULES.newUserGift;
+    this.setCredits(after);
+    this.addCreditRecord({ type: 'gift', change: RULES.newUserGift, balance: after,
+      desc: '新用户注册赠送', time: dFmtTime(new Date()), ref_id: userId });
+    this.markGifted(userId);
+    return true;
+  },
+
+  /* ===== 会话（FR-A12 / BR-20） ===== */
+  getSession: function () { return dLsGet('session', null); },
+  setSession: function (s) { dLsSet('session', s); },
+  clearSession: function () {
+    ['session', 'isLoggedIn', 'userInfo'].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+  },
+  issueSession: function (user) {
+    var s = { token: 'mock_' + user.userId + '_' + Date.now(), userId: user.userId,
+      expiresAt: Date.now() + AUTH_RULES.days * 24 * 3600 * 1000, isGuest: false };
+    this.setSession(s);
+    dLsSet('isLoggedIn', true);
+    dLsSet('userInfo', { userId: user.userId, username: user.username || '', openId: user.openId || '',
+      nickName: user.nickName, avatarUrl: user.avatarUrl || '', source: user.source || 'password', token: s.token });
+    return s;
+  },
+  validateSession: function () {
+    var s = this.getSession();
+    if (s && s.token && !s.isGuest && s.expiresAt > Date.now()) return true;
+    /* 有效游客会话保留；仅清除过期游客会话或失效 / 过期正式会话 */
+    if (s && !(s.isGuest && s.expiresAt > Date.now())) this.clearSession();
+    return false;
+  },
+  isGuest: function () { var s = this.getSession(); return !!(s && s.isGuest); },
+  isLoggedIn: function () { return this.validateSession(); },
+  requireSession: function (text) {
+    if (this.validateSession()) return true;
+    dToast((text || '该操作') + '需要登录后才能使用');
+    dOpenAuth('login');
+    return false;
+  },
+
+  /* ===== 注册 / 登录（FR-A08~A11） ===== */
+  register: function (o) {
+    o = o || {};
+    var u = String(o.username || '').trim(), p = String(o.password || ''), c = String(o.confirm || '');
+    if (!AUTH_RULES.pattern.test(u) || u.length < AUTH_RULES.min || u.length > AUTH_RULES.max)
+      return { ok: false, msg: '用户名需为 3–20 位字母、数字或下划线' };
+    if (p.length < AUTH_RULES.pwdMin || p.length > AUTH_RULES.pwdMax)
+      return { ok: false, msg: '密码长度需为 6–20 位' };
+    if (p !== c) return { ok: false, msg: '两次输入的密码不一致' };
+    var users = this.getUsers();
+    if (users.some(function (x) { return x.username === u; }))
+      return { ok: false, msg: '该用户名已注册，请直接登录' };
+    var user = { userId: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      username: u, password: p, openId: '', nickName: String(o.nickName || '').trim() || '新用户',
+      avatarUrl: '', createdAt: dFmtTime(new Date()), source: 'password' };
+    users.push(user); this.saveUsers(users);
+    this.grantRegisterGift(user.userId); this.issueSession(user);
+    return { ok: true, user: user, isNewUser: true, gift: RULES.newUserGift };
+  },
+  loginWithPassword: function (name, pwd) {
+    var users = this.getUsers(), user = null, n = String(name || '').trim();
+    for (var i = 0; i < users.length; i++) if (users[i].username === n) { user = users[i]; break; }
+    if (!user) return { ok: false, msg: '账号不存在，请先注册' };
+    if (user.password !== pwd) return { ok: false, msg: '密码错误，请重试' };
+    this.issueSession(user);
+    return { ok: true, user: user, isNewUser: false };
+  },
+  loginWithWechat: function (o) {
+    o = o || {};
+    var openId = o.openId || WECHAT_MOCK_OPENID, users = this.getUsers(), user = null;
+    for (var i = 0; i < users.length; i++) if (users[i].openId === openId) { user = users[i]; break; }
+    var isNew = false;
+    if (!user) {
+      isNew = true;
+      user = { userId: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        username: '', password: '', openId: openId, nickName: String(o.nickName || '').trim() || '微信用户',
+        avatarUrl: '', createdAt: dFmtTime(new Date()), source: 'wechat' };
+      users.push(user); this.saveUsers(users); this.grantRegisterGift(user.userId);
+    }
+    this.issueSession(user);
+    return { ok: true, user: user, isNewUser: isNew, gift: isNew ? RULES.newUserGift : 0 };
+  },
+  enterGuest: function () {
+    this.clearSession();
+    this.setSession({ token: '', userId: 'guest_' + Date.now(),
+      expiresAt: Date.now() + AUTH_RULES.days * 24 * 3600 * 1000, isGuest: true });
+  },
+  logout: function () { this.clearSession(); },
+  getUserInfo: function () { return dLsGet('userInfo', null); },
+  getAccountLabel: function () {
+    if (this.validateSession()) {
+      var info = this.getUserInfo() || {};
+      return info.source === 'wechat' ? '微信账号' : '账号 ' + (info.username || '');
+    }
+    return this.isGuest() ? '游客 · 仅可浏览' : '未登录';
+  },
+
+  /* ===== 扣分 / 退回（FR-C15；退回本版不默认触发） ===== */
+  consumeCredits: function (amount, refId, desc) {
+    var cur = this.getCredits();
+    if (cur < amount) return false;
+    var after = cur - amount; this.setCredits(after);
+    this.addCreditRecord({ type: 'consume', change: -amount, balance: after,
+      desc: desc || '加工消耗', time: dFmtTime(new Date()), ref_id: refId || '' });
+    return true;
+  },
+  refundCredits: function (amount, refId) {
+    if (!(amount > 0)) return false;
+    var after = this.getCredits() + amount; this.setCredits(after);
+    this.addCreditRecord({ type: 'refund', change: amount, balance: after,
+      desc: '翻译失败退回', time: dFmtTime(new Date()), ref_id: refId || '' });
+    return true;
+  },
+
+  /* ===== 积分流水 ===== */
+  getCreditRecords: function () { return dLsGet('creditRecords', []) || []; },
+  addCreditRecord: function (r) {
+    var l = this.getCreditRecords(); l.unshift(r);
+    if (l.length > 100) l = l.slice(0, 100);
+    dLsSet('creditRecords', l); return l;
+  },
+
+  /* ===== 充值订单（FR-C14 / AC-20） ===== */
+  getOrders: function () { return dLsGet('rechargeOrders', []) || []; },
+  saveOrders: function (l) { dLsSet('rechargeOrders', l); },
+  createRechargeOrder: function (pkg) {
+    var s = this.getSession();
+    var order = { orderNo: 'RO' + Date.now() + Math.random().toString(36).slice(2, 7).toUpperCase(),
+      userId: s ? s.userId : '', packageId: pkg.id, price: pkg.price, credits: pkg.credits,
+      status: 'created', createdAt: dFmtTime(new Date()), paidAt: '' };
+    var list = this.getOrders(); list.unshift(order); this.saveOrders(list);
+    return order;
+  },
+  payRechargeOrder: function (no) {
+    var list = this.getOrders();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].orderNo !== no) continue;
+      if (list[i].status === 'paid') return { ok: true, already: true };
+      list[i].status = 'paid'; list[i].paidAt = dFmtTime(new Date());
+      this.saveOrders(list);
+      var after = this.getCredits() + list[i].credits; this.setCredits(after);
+      this.addCreditRecord({ type: 'recharge', change: list[i].credits, balance: after,
+        desc: '充值 ' + list[i].price + ' 元', time: list[i].paidAt, ref_id: no });
+      return { ok: true, already: false, credits: list[i].credits, price: list[i].price };
+    }
+    return { ok: false, msg: '订单不存在' };
+  },
+  cancelRechargeOrder: function (no) {
+    var list = this.getOrders();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].orderNo === no && list[i].status === 'created') {
+        list[i].status = 'canceled'; this.saveOrders(list); return true;
+      }
+    }
+    return false;
+  },
+
+  /* ===== 双语书库（v2.3 · FR-H01~H08 / BR-24~26） ===== */
+  getDownloads: function () { return dLsGet('library_downloads', []) || []; },
+  saveDownloads: function (l) { dLsSet('library_downloads', l); },
+  getBookById: function (id) {
+    for (var i = 0; i < LIBRARY_BOOKS.length; i++) if (LIBRARY_BOOKS[i].id === id) return LIBRARY_BOOKS[i];
+    return null;
+  },
+  /** v2.4 检索：keyword / pair(语言对 BR-30) / level(难度 BR-31) / subject(学科；category 为兼容别名) / sort */
+  searchBooks: function (o) {
+    o = o || {};
+    var kw = String(o.keyword || '').toLowerCase().replace(/\s+/g, '');
+    var pair = o.pair || '全部', level = o.level || '';
+    var subject = o.subject || o.category || '全部学科', sort = o.sort || 'hot';
+    var list = LIBRARY_BOOKS.filter(function (b) {
+      if (pair && pair !== '全部' && b.pair !== pair) return false;
+      if (level && b.level !== level) return false;
+      if (subject && subject !== '全部学科' && b.category !== subject) return false;
+      if (!kw) return true;
+      return [b.title, b.titleOriginal, b.author].some(function (f) {
+        return String(f || '').toLowerCase().replace(/\s+/g, '').indexOf(kw) >= 0;
+      });
+    });
+    list = list.slice();
+    if (sort === 'rating') list.sort(function (a, b) { return b.rating - a.rating; });
+    else if (sort === 'new') list.sort(function (a, b) { return b.year - a.year; });
+    else list.sort(function (a, b) { return b.downloads - a.downloads; });
+    return list;
+  },
+  /** 语言对册数统计（一级分类 Tab 用，AC-35） */
+  countByPair: function (pair) {
+    return (!pair || pair === '全部') ? LIBRARY_BOOKS.length :
+      LIBRARY_BOOKS.filter(function (b) { return b.pair === pair; }).length;
+  },
+  /** 按难度分组成三个分区（AC-36） */
+  groupByLevel: function (list) {
+    var g = {}; LIBRARY_LEVELS.forEach(function (l) { g[l] = []; });
+    (list || []).forEach(function (b) { if (g[b.level]) g[b.level].push(b); });
+    return g;
+  },
+  /** 同语言对 · 同级别推荐（FR-I10） */
+  sameLevelPicks: function (b, limit) {
+    return LIBRARY_BOOKS.filter(function (x) {
+      return x.id !== b.id && x.pair === b.pair && x.level === b.level;
+    }).sort(function (a, c) { return c.downloads - a.downloads; }).slice(0, limit || 3);
+  },
+  /** 我的书架（FR-H08）：按下载时间倒序并附带书对象 */
+  getShelf: function () {
+    var self = this, list = this.getDownloads().slice();
+    list.sort(function (a, b) { return String(b.time || '').localeCompare(String(a.time || '')); });
+    return list.map(function (d) {
+      var r = {}; for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) r[k] = d[k];
+      r.book = self.getBookById(d.bookId); return r;
+    });
+  },
+  /** 下载（BR-25 / BR-26）：同一 {userId, bookId} 只扣一次 5 积分并写一条流水 */
+  downloadBook: function (bookId) {
+    var b = this.getBookById(bookId);
+    if (!b) return { ok: false, msg: '图书不存在' };
+    if (!this.requireSession('下载双语图书')) return { ok: false, msg: '需要登录' };
+    var s = this.getSession(), uid = s ? s.userId : '';
+    var l = this.getDownloads();
+    for (var i = 0; i < l.length; i++) if (l[i].userId === uid && l[i].bookId === bookId)
+      return { ok: true, free: true, cost: 0, book: b };
+    if (this.getCredits() < RULES.downloadCost) return { ok: false, msg: '积分不足' };
+    var refId = 'DL_' + Date.now() + '_' + bookId;
+    if (!this.consumeCredits(RULES.downloadCost, refId, '书库下载：' + b.title))
+      return { ok: false, msg: '积分扣除失败' };
+    l.unshift({ bookId: bookId, userId: uid, cost: RULES.downloadCost,
+      time: dFmtTime(new Date()), refId: refId });
+    this.saveDownloads(l);
+    return { ok: true, free: false, cost: RULES.downloadCost, book: b, refId: refId };
+  },
+
+  /* ===== 任务历史 ===== */
+  getHistory: function () { return dLsGet('history', []) || []; },
+  addHistory: function (r) {
+    var l = this.getHistory(); l.unshift(r);
+    if (l.length > 50) l = l.slice(0, 50);
+    dLsSet('history', l); return r;
+  },
+  clearAll: function () {
+    var self = this;
+    DKEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    self.initCredits();
+  }
+};
+
+/* =========================================================
+   UI 层
+   ========================================================= */
+(function initV22Dom() {
+  var hdr = document.querySelector('.header');
+  var box = document.createElement('div');
+  box.className = 'header-account';
+  box.innerHTML = '<button class="hdr-nav-btn" onclick="dOpenLibrary()">🔎 双语书库</button>' +
+    '<button class="hdr-nav-btn" onclick="dOpenShelf()">📚 我的书架</button>' +
+    '<span class="hdr-credit-chip">积分 <strong id="hdrCreditValue">—</strong></span>' +
+    '<button class="hdr-account" id="hdrAccountBtn" onclick="dOnAccountChip()">' +
+      '<span class="hdr-avatar" id="hdrAvatar">?</span>' +
+      '<span class="hdr-account-text"><strong id="hdrAccountName">未登录</strong>' +
+      '<small id="hdrAccountLabel">登录 / 注册后可使用</small></span>' +
+    '</button>';
+  hdr.appendChild(box);
+
+  var inner = document.querySelector('.upload-zone .upload-area-inner');
+  var fee = document.createElement('div');
+  fee.className = 'fee-hint';
+  fee.textContent = '计费规则：10 积分 / 本（加工）· 5 积分 / 本（书库下载）· 提交任务前需登录';
+  inner.appendChild(fee);
+
+  var tip = document.createElement('div');
+  tip.className = 'lib-compare'; tip.style.marginTop = '8px';
+  tip.innerHTML = '先搜书库更划算：已有 <strong>' + LIBRARY_BOOKS.length + ' 本</strong>现成双语书，下载仅 <strong>5 积分 / 本</strong>，' +
+    '比上传加工（10 积分 / 本）省一半 ' +
+    '<button class="hdr-nav-btn" style="margin-left:auto" onclick="dOpenLibrary()">打开书库 →</button>';
+  inner.appendChild(tip);
+
+  var fc = document.querySelector('.file-count');
+  if (fc) {
+    var cost = document.createElement('span');
+    cost.className = 'fee-hint'; cost.style.marginTop = '0';
+    cost.innerHTML = ' · 本次预计消耗 <strong id="costPreview">0</strong> 积分';
+    fc.appendChild(cost);
+  }
+
+  var t = document.createElement('div');
+  t.className = 'app-toast'; t.id = 'appToast';
+  document.body.appendChild(t);
+
+  ['authModal','accountModal','walletModal','rechargeModal','recordsModal',
+   'libraryModal','bookModal','shelfModal'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function (e) {
+      if (e.target === el) el.classList.remove('show');
+    });
+  });
+})();
+
+var _dToastTimer = null, dAuthMode = 'login', dCurrentOrder = null, dRecordFilter = 'all';
+function dToast(msg) {
+  var el = document.getElementById('appToast'); if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_dToastTimer);
+  _dToastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+}
+function dCloseAll() {
+  ['authModal','accountModal','walletModal','rechargeModal','recordsModal',
+   'libraryModal','bookModal','shelfModal',
+   'settingsModal','helpModal','aboutModal'].forEach(closeModal);
+}
+function dRefreshHeader() {
+  var el = document.getElementById('hdrCreditValue'); if (!el) return;
+  var logged = DeskDB.isLoggedIn(), info = DeskDB.getUserInfo() || {};
+  el.textContent = logged ? DeskDB.getCredits() : '—';
+  document.getElementById('hdrAvatar').textContent = logged ? (info.nickName || info.username || 'U').slice(0, 1) : '?';
+  document.getElementById('hdrAccountName').textContent = logged ? (info.nickName || info.username || '已登录') : '未登录';
+  document.getElementById('hdrAccountLabel').textContent = DeskDB.getAccountLabel();
+}
+function dRefreshCostPreview() {
+  var el = document.getElementById('costPreview'); if (!el) return;
+  var n = 0;
+  try { n = uploadedFiles.filter(function (f) { return f.status !== 'done'; }).length; } catch (e) {}
+  el.textContent = n * RULES.processCost;
+}
+/* 文件数量变化时同步「预计消耗积分」 */
+try {
+  var _dOrigUpdateUploadUI = window.updateUploadUI;
+  window.updateUploadUI = function () {
+    _dOrigUpdateUploadUI.apply(this, arguments);
+    dRefreshCostPreview();
+  };
+} catch (e) {}
+
+/* ---------- 登录 / 注册 ---------- */
+function dOpenAuth(mode) {
+  dCloseAll();
+  dSwitchAuthMode(mode || 'login');
+  document.getElementById('authAgree').checked = false;
+  dSyncAuthSubmit();
+  showOverlay('authModal');
+}
+function dSwitchAuthMode(mode) {
+  dAuthMode = mode;
+  var isLogin = mode === 'login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('panelLogin').hidden = !isLogin;
+  document.getElementById('panelRegister').hidden = isLogin;
+  document.getElementById('authTitle').textContent = isLogin ? '账号登录' : '注册新账号';
+  document.getElementById('authSubmit').textContent = isLogin ? '登录' : '注册并登录';
+  dSetAuthError('');
+}
+function dSyncAuthSubmit() {
+  document.getElementById('authSubmit').disabled = !document.getElementById('authAgree').checked;
+}
+function dSetAuthError(msg) {
+  var el = document.getElementById('authError');
+  el.textContent = msg; el.hidden = !msg;
+}
+function dSubmitAuth() {
+  if (!document.getElementById('authAgree').checked) { dSetAuthError('请先勾选用户协议与隐私政策'); return; }
+  var r;
+  if (dAuthMode === 'register') {
+    r = DeskDB.register({
+      username: document.getElementById('regUsername').value,
+      password: document.getElementById('regPassword').value,
+      confirm: document.getElementById('regConfirm').value,
+      nickName: document.getElementById('regNick').value
+    });
+  } else {
+    r = DeskDB.loginWithPassword(
+      document.getElementById('loginUsername').value,
+      document.getElementById('loginPassword').value
+    );
+  }
+  if (!r.ok) { dSetAuthError(r.msg); return; }
+  closeModal('authModal'); dRefreshHeader();
+  dToast(r.isNewUser ? '注册成功，已赠送 ' + RULES.newUserGift + ' 积分' : '登录成功');
+}
+function dLoginWechatMock() {
+  if (!document.getElementById('authAgree').checked) { dSetAuthError('请先勾选用户协议与隐私政策'); return; }
+  var r = DeskDB.loginWithWechat({ openId: WECHAT_MOCK_OPENID, nickName: '微信用户' });
+  closeModal('authModal'); dRefreshHeader();
+  dToast(r.isNewUser ? '首次扫码登录已自动注册，赠送 ' + RULES.newUserGift + ' 积分' : '登录成功');
+}
+function dEnterGuest() {
+  DeskDB.enterGuest(); closeModal('authModal'); dRefreshHeader();
+  dToast('已进入游客模式，仅可浏览');
+}
+function dOnAccountChip() {
+  if (DeskDB.isLoggedIn()) dOpenAccount(); else dOpenAuth('login');
+}
+
+/* ---------- 个人中心 ---------- */
+function dOpenAccount() {
+  if (!DeskDB.requireSession('查看个人中心')) return;
+  dCloseAll();
+  document.getElementById('acctLabel').textContent = DeskDB.getAccountLabel();
+  document.getElementById('acctCredits').textContent = DeskDB.getCredits();
+  var list = DeskDB.getHistory().slice(0, 5), box = document.getElementById('acctRecent');
+  box.innerHTML = list.length ? list.map(function (h) {
+    return '<div class="acct-recent-row"><span>' + escapeHtml(h.name) + '（' + h.count + ' 个文件）</span>' +
+      '<span>' + h.time + ' · -' + h.cost + ' 积分</span></div>';
+  }).join('') : '<div class="empty-hint">暂无翻译任务</div>';
+  showOverlay('accountModal');
+}
+
+/* ---------- 钱包 / 充值订单 ---------- */
+function dOpenWallet() {
+  if (!DeskDB.requireSession('创建充值订单')) return;
+  dCloseAll();
+  document.getElementById('walletCredits').textContent = DeskDB.getCredits();
+  document.getElementById('pkgList').innerHTML = RULES.packages.map(function (p) {
+    return '<div class="pkg-card" onclick="dOpenRecharge(\'' + p.id + '\')">' +
+      '<div class="pkg-credits">' + p.credits + '<small>积分</small></div>' +
+      '<div class="pkg-price">' + p.label + '</div>' +
+      '<div class="pkg-bonus">' + (p.bonus ? '含 ' + p.bonus + ' 积分赠送' : '无赠送') + '</div>' +
+      '</div>';
+  }).join('');
+  showOverlay('walletModal');
+}
+function dOpenRecharge(pkgId) {
+  if (!DeskDB.requireSession('创建充值订单')) return;
+  var pkg = RULES.packages.filter(function (p) { return p.id === pkgId; })[0];
+  if (!pkg) return;
+  dCurrentOrder = DeskDB.createRechargeOrder(pkg);
+  dRenderOrder(pkg);
+  document.getElementById('payBtn').textContent = '确认支付（模拟）';
+  document.getElementById('payBtn').disabled = false;
+  closeModal('walletModal');
+  showOverlay('rechargeModal');
+}
+function dRenderOrder(pkg) {
+  var o = dCurrentOrder;
+  document.getElementById('orderBox').innerHTML =
+    '<div class="order-line"><span>订单号</span><span class="order-no">' + o.orderNo + '</span></div>' +
+    '<div class="order-line"><span>套餐</span><span>' + (pkg ? pkg.label : '充值套餐') + '</span></div>' +
+    '<div class="order-line"><span>应付金额</span><span>¥ ' + o.price + '</span></div>' +
+    '<div class="order-line"><span>到账积分</span><span>' + o.credits + ' 积分</span></div>' +
+    '<div class="order-line"><span>订单状态</span><span>' + (o.status === 'paid' ? 'paid（已支付）' : 'created（待支付）') + '</span></div>';
+}
+function dConfirmRecharge() {
+  if (!dCurrentOrder) return;
+  if (!DeskDB.requireSession('确认支付')) return;
+  var r = DeskDB.payRechargeOrder(dCurrentOrder.orderNo);
+  if (!r.ok) { dToast(r.msg); return; }
+  dCurrentOrder.status = 'paid';
+  dRenderOrder(null);
+  document.getElementById('payBtn').textContent = '再次确认支付（验证幂等）';
+  dRefreshHeader();
+  dToast(r.already ? '该订单已支付，积分不重复入账' : '支付成功，到账 ' + r.credits + ' 积分');
+}
+function dCancelRecharge() {
+  var ok = dCurrentOrder ? DeskDB.cancelRechargeOrder(dCurrentOrder.orderNo) : false;
+  dCurrentOrder = null;
+  closeModal('rechargeModal');
+  dToast(ok ? '订单已取消' : '订单已支付或不存在，无法取消');
+  dOpenWallet();
+}
+
+/* ---------- 积分明细 ---------- */
+function dOpenRecords() {
+  dCloseAll(); dRecordFilter = 'all';
+  document.querySelectorAll('#recordsModal .auth-tab').forEach(function (t) {
+    t.classList.toggle('active', t.getAttribute('data-filter') === 'all');
+  });
+  dRenderRecords();
+  showOverlay('recordsModal');
+}
+function dSwitchRecordFilter(f, el) {
+  dRecordFilter = f;
+  document.querySelectorAll('#recordsModal .auth-tab').forEach(function (t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  dRenderRecords();
+}
+function dRenderRecords() {
+  var list = DeskDB.getCreditRecords().filter(function (r) {
+    if (dRecordFilter === 'all') return true;
+    if (dRecordFilter === 'gain') return r.type === 'gift' || r.type === 'recharge';
+    return r.type === 'consume' || r.type === 'refund';
+  });
+  var box = document.getElementById('recordList');
+  box.innerHTML = list.length ? list.map(function (r) {
+    var plus = r.change > 0;
+    var ref = r.ref_id ? ' · ' + String(r.ref_id).slice(-8) : '';
+    return '<div class="record-row"><div><div class="record-desc">' + escapeHtml(r.desc) + '</div>' +
+      '<div class="record-meta">' + r.time + ' · 余额 ' + r.balance + ref + '</div></div>' +
+      '<div class="record-delta ' + (plus ? 'plus' : '') + '">' + (plus ? '+' : '') + r.change + '</div></div>';
+  }).join('') : '<div class="empty-hint">暂无积分流水</div>';
+}
+
+/* ---------- 退出 / 清理 ---------- */
+function dDoLogout() {
+  DeskDB.logout(); dCloseAll(); dRefreshHeader();
+  dToast('已退出登录，积分与历史保留');
+}
+function dClearLocalData() {
+  if (!confirm('将清除本机原型数据（账号、积分、订单、流水、历史、会话），此操作不可撤销。确认继续？')) return;
+  DeskDB.clearAll();
+  dCloseAll(); dRefreshHeader(); dRefreshCostPreview();
+  dToast('本地数据已清理');
+}
+
+
+/* =========================================================
+   v2.3 双语书库 UI（FR-H01~H12 / SCR-016~019）
+   业务逻辑全部在 DeskDB，与 wechat_app/app.js、pc_web PCDB 同口径
+   ========================================================= */
+var dLibState = { keyword: '', pair: '全部', level: '', subject: '全部学科', sort: 'hot' };
+function dBadge(b) {
+  return '<span class="lib-badge-level lib-lv-' + b.level + '">' + b.level + '</span>' +
+    '<span class="lib-badge-pair">' + b.pair + '</span>';
+}
+function dOpenLibrary() {
+  dCloseAll();
+  dLibState = { keyword: '', pair: '全部', level: '', subject: '全部学科', sort: 'hot' };
+  document.getElementById('libKeyword').value = '';
+  document.getElementById('libSort').value = 'hot';
+  dRenderLibrary();
+  showOverlay('libraryModal');
+}
+function dRenderLibrary() {
+  document.getElementById('libPairTabs').innerHTML = LIBRARY_PAIRS.map(function (p) {
+    return '<button class="lib-pair-tab ' + (p === dLibState.pair ? 'active' : '') +
+      '" onclick="dSetLibPair(\'' + p + '\')">' + p +
+      '<span class="n">' + DeskDB.countByPair(p) + '</span></button>';
+  }).join('');
+  document.getElementById('libLevelBar').innerHTML =
+    '<span class="lib-level-label">难度</span>' +
+    '<button class="lib-level-chip ' + (dLibState.level === '' ? 'active' : '') +
+    '" onclick="dSetLibLevel(\'\')">全部级别</button>' +
+    LIBRARY_LEVELS.map(function (l) {
+      return '<button class="lib-level-chip ' + (l === dLibState.level ? 'active' : '') +
+        '" onclick="dSetLibLevel(\'' + l + '\')">' + l + '</button>';
+    }).join('');
+  document.getElementById('libChips').innerHTML = SUBJECT_TAGS.map(function (s) {
+    return '<button class="lib-chip ' + (s === dLibState.subject ? 'active' : '') +
+      '" onclick="dSetLibSubject(\'' + s + '\')">' + s + '</button>';
+  }).join('');
+  var list = DeskDB.searchBooks(dLibState);
+  document.getElementById('libCount').textContent = list.length;
+  var box = document.getElementById('libResult');
+  if (!list.length) {
+    box.innerHTML = '<div class="lib-empty">当前「' + dLibState.pair + ' · ' +
+      (dLibState.level || '全部级别') + '」没有匹配的图书 · 可关闭书库后上传加工（' +
+      RULES.processCost + ' 积分 / 本）</div>';
+    return;
+  }
+  var levels = dLibState.level ? [dLibState.level] : LIBRARY_LEVELS;
+  var groups = DeskDB.groupByLevel(list);
+  box.innerHTML = levels.map(function (l) {
+    var arr = groups[l] || [];
+    return '<div class="lib-section-head">' + dBadge({ level: l, pair: dLibState.pair }) +
+      '<span class="lib-level-note">' + LEVEL_NOTES[l] + '</span>' +
+      '<span class="cnt">' + arr.length + ' 本</span></div>' +
+      (arr.length ? '<div class="lib-grid">' + arr.map(dBookCard).join('') + '</div>'
+        : '<div class="lib-empty" style="padding:12px 0">该级别暂无图书</div>');
+  }).join('');
+}
+function dBookCard(b) {
+  return '<div class="lib-card" onclick="dOpenBook(\'' + b.id + '\')">' +
+    '<div class="lib-cover" style="background:' + b.coverBg + '">' + b.coverIcon + '</div>' +
+    '<div class="lib-info"><div class="lib-title">' + escapeHtml(b.title) + '</div>' +
+    '<div class="lib-meta">' + dBadge(b) + '</div>' +
+    '<div class="lib-meta">' + escapeHtml(b.author) + ' · ' + b.category + ' · ' + b.lang + ' · ' + b.year + '</div>' +
+    '<div class="lib-meta">' + b.formats.join('/').toUpperCase() + ' · ' + b.sizeMB + ' MB · ⭐ ' + b.rating + '</div>' +
+    '<div class="lib-price">' + RULES.downloadCost + ' 积分 / 本</div></div></div>';
+}
+function dSetLibPair(p) { dLibState.pair = p; dRenderLibrary(); }
+function dSetLibLevel(l) { dLibState.level = (dLibState.level === l) ? '' : l; dRenderLibrary(); }
+function dSetLibSubject(s) { dLibState.subject = s; dRenderLibrary(); }
+function dOnLibSearch(el) { dLibState.keyword = el.value; dRenderLibrary(); }
+function dOnLibSort(el) { dLibState.sort = el.value; dRenderLibrary(); }
+
+function dOpenBook(id) {
+  var b = DeskDB.getBookById(id); if (!b) return;
+  dCloseAll();
+  var s = DeskDB.getSession(), uid = s ? s.userId : '';
+  var owned = DeskDB.getDownloads().some(function (d) { return d.userId === uid && d.bookId === id; });
+  document.getElementById('bookBody').innerHTML =
+    '<div class="lib-detail-head">' +
+      '<div class="lib-detail-cover" style="background:' + b.coverBg + '">' + b.coverIcon + '</div>' +
+      '<div style="min-width:0">' +
+        '<div style="font-size:18px;font-weight:700;color:var(--text-primary)">' + escapeHtml(b.title) + '</div>' +
+        '<div class="lib-meta" style="margin-top:6px">' + escapeHtml(b.titleOriginal) + '</div>' +
+        '<div class="lib-meta">' + escapeHtml(b.author) + ' · ' + b.category + ' · ' + b.year + ' · ' + b.lang + '</div>' +
+        '<div class="lib-meta">' + b.formats.join(' / ').toUpperCase() + ' · ' + b.sizeMB + ' MB · ' + b.downloads + ' 次下载 · ⭐ ' + b.rating + '</div>' +
+        '<div style="font-size:12px;color:var(--text-secondary);line-height:1.7;margin-top:8px">' + escapeHtml(b.summary) + '</div>' +
+        '<div style="margin-top:8px">' + dBadge(b) + '</div>' +
+        '<div class="lib-level-note" style="margin-top:6px">难度说明 · ' + b.level + '：' + (LEVEL_NOTES[b.level] || '') + '</div>' +
+      '</div></div>' +
+    '<div class="acct-section-title">目录</div>' +
+    '<div style="font-size:12px;color:var(--text-secondary);line-height:1.9">' + b.chapters.map(escapeHtml).join('<br>') + '</div>' +
+    '<div class="acct-section-title">双语样章</div>' +
+    b.sample.map(function (x) {
+      return '<div class="lib-sample"><div class="en">' + escapeHtml(x.en) + '</div>' +
+        '<div class="zh">' + escapeHtml(x.zh) + '</div></div>';
+    }).join('') +
+    '<div class="acct-section-title">同语言对 · 同级别推荐</div>' +
+    (function () {
+      var picks = DeskDB.sameLevelPicks(b, 3);
+      return picks.length ? picks.map(function (x) {
+        return '<div class="shelf-row"><div class="record-desc" style="cursor:pointer" onclick="dOpenBook(\'' + x.id + '\')">' +
+          escapeHtml(x.title) + ' <span style="color:var(--text-hint);font-size:11px">' + x.pair + ' · ' + x.level + '</span></div>' +
+          '<button class="btn-ghost" onclick="dOpenBook(\'' + x.id + '\')">查看</button></div>';
+      }).join('') : '<div class="empty-hint" style="padding:8px 0">该语言对与级别暂无其它书目</div>';
+    })() +
+    '<div class="auth-note">下载写入积分明细（DL_ 前缀）；同一账号同一本书重复下载免费（BR-26）。</div>';
+  var btn = document.getElementById('bookDownloadBtn');
+  btn.textContent = owned ? '已在书架 · 免费再次下载' : '下载双语版（' + RULES.downloadCost + ' 积分）';
+  btn.setAttribute('onclick', 'dDoDownload(\'' + id + '\')');
+  showOverlay('bookModal');
+}
+function dDoDownload(id) {
+  var r = DeskDB.downloadBook(id);
+  if (!r.ok) {
+    if (r.msg === '积分不足') {
+      dToast('积分不足：书库下载需 ' + RULES.downloadCost + ' 积分'); dOpenWallet();
+    } else if (r.msg !== '需要登录') dToast(r.msg);
+    return;
+  }
+  dRefreshHeader();
+  dToast(r.free ? '已在书架，本次免费' : '下载成功，扣除 ' + r.cost + ' 积分');
+  dOpenBook(id);
+}
+function dOpenShelf() {
+  dCloseAll();
+  var list = DeskDB.getShelf();
+  document.getElementById('shelfBody').innerHTML = list.length ? list.map(function (d) {
+    var b = d.book;
+    return '<div class="shelf-row"><div><div class="record-desc">' +
+      (b ? escapeHtml(b.title) : escapeHtml(d.bookId)) + '</div>' +
+      (b ? '<div style="margin:2px 0 4px">' + dBadge(b) + '</div>' : '') +
+      '<div class="record-meta">' + escapeHtml(d.time) + ' · 首次 ' + d.cost + ' 积分 · 再次下载免费</div></div>' +
+      '<button class="btn-ghost" onclick="dDoDownload(\'' + d.bookId + '\')">再次下载</button></div>';
+  }).join('') : '<div class="empty-hint">书架还是空的 · <span style="color:var(--primary);cursor:pointer" onclick="dOpenLibrary()">去书库看看</span></div>';
+  showOverlay('shelfModal');
+}
+
+/* ---------- 初始化 ---------- */
+DeskDB.initCredits();
+dRefreshHeader();
+dRefreshCostPreview();
+</script>
+
+</body>
+</html>

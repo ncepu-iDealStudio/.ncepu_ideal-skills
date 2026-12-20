@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>积分明细 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="records">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 积分明细 ==================== -->
+        <div id="page-records" class="page active content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 bg-white">
+                <h1 class="text-lg font-bold text-gray-900">积分明细</h1>
+                <p class="text-11 text-gray-400 mt-1">充值 / 消耗 / 赠送 · 全量流水</p>
+            </div>
+
+            <div class="rec-seg">
+                <div class="on" onclick="filterRecords(this,'all')">全部</div>
+                <div onclick="filterRecords(this,'recharge')">充值</div>
+                <div onclick="filterRecords(this,'consume')">消耗</div>
+                <div onclick="filterRecords(this,'gift')">赠送</div>
+            </div>
+
+            <div class="rec-card">
+                <div class="rec-item" data-type="gift">
+                    <div class="rec-dot gift">🎁</div>
+                    <div class="rec-info">
+                        <div class="rec-desc">注册赠送</div>
+                        <div class="rec-time">2026-11-09 20:58</div>
+                    </div>
+                    <div class="rec-amt plus">+10</div>
+                </div>
+                <div class="rec-item" data-type="recharge">
+                    <div class="rec-dot recharge">↑</div>
+                    <div class="rec-info">
+                        <div class="rec-desc">充值 150 积分（含 50 赠送）</div>
+                        <div class="rec-time">2026-11-10 10:12</div>
+                    </div>
+                    <div class="rec-amt plus">+150</div>
+                </div>
+                <div class="rec-item" data-type="consume">
+                    <div class="rec-dot consume">↓</div>
+                    <div class="rec-info">
+                        <div class="rec-desc">加工《傲慢与偏见》</div>
+                        <div class="rec-time">2026-11-12 20:16</div>
+                    </div>
+                    <div class="rec-amt minus">-10</div>
+                </div>
+                <div class="rec-item" data-type="consume">
+                    <div class="rec-dot consume">↓</div>
+                    <div class="rec-info">
+                        <div class="rec-desc">书库下载《了不起的盖茨比》</div>
+                        <div class="rec-time">2026-11-11 15:30</div>
+                    </div>
+                    <div class="rec-amt minus">-5</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 mb-2"><p class="text-11 text-gray-400">积分流水为原型 Mock 数据</p></div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

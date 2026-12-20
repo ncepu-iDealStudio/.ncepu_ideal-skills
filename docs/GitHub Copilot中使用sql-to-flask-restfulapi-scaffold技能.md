@@ -6,26 +6,26 @@
 
 适用目录：
 
-- `sql-to-flask-restfulapi-scaffold/`
+- `sql-to/sql-to-flask-restfulapi-scaffold/`
 
 ## 2. 前置条件
 
 1. 已安装 VS Code。
 2. 已安装并登录 GitHub Copilot 插件。
 3. 已打开本仓库工作区。
-4. 已准备 SQL 文件（例如：`test/study_flask_api.sql`）。
+4. 已准备 SQL 文件（包含 `CREATE TABLE` 的 `.sql` 文件，路径由你指定）。
 
 ## 3. 核心资源说明
 
 在 Copilot 对话中，建议明确引用以下文件作为生成依据：
 
-- `sql-to-flask-restfulapi-scaffold/SKILL.md`
-- `sql-to-flask-restfulapi-scaffold/README.md`
-- `sql-to-flask-restfulapi-scaffold/resources/config/type_mappings.json`
-- `sql-to-flask-restfulapi-scaffold/resources/config/naming_rules.json`
-- `sql-to-flask-restfulapi-scaffold/resources/specifications/coding_standards.md`
-- `sql-to-flask-restfulapi-scaffold/resources/specifications/sql_parser_contract.md`
-- `sql-to-flask-restfulapi-scaffold/resources/specifications/router_registry_merge_strategy.md`
+- `sql-to/sql-to-flask-restfulapi-scaffold/SKILL.md`
+- `sql-to/sql-to-flask-restfulapi-scaffold/README.md`
+- `sql-to/sql-to-flask-restfulapi-scaffold/resources/config/type_mappings.json`
+- `sql-to/sql-to-flask-restfulapi-scaffold/resources/config/naming_rules.json`
+- `sql-to/sql-to-flask-restfulapi-scaffold/resources/specifications/coding_standards.md`
+- `sql-to/sql-to-flask-restfulapi-scaffold/resources/specifications/sql_parser_contract.md`
+- `sql-to/sql-to-flask-restfulapi-scaffold/resources/specifications/router_registry_merge_strategy.md`
 
 ## 4. 推荐交互方式
 
@@ -34,8 +34,8 @@
 在 Copilot Chat 中输入类似提示：
 
 ```text
-请严格按照 sql-to-flask-restfulapi-scaffold/SKILL.md 与 resources 下的配置和规范，
-读取 test/study_flask_api.sql，
+请严格按照 sql-to/sql-to-flask-restfulapi-scaffold/SKILL.md 与 resources 下的配置和规范，
+读取你准备好的 SQL 文件（例如 `./schema.sql`），
 生成 Flask + Flask-RESTful 分层脚手架代码。
 要求：
 1) 使用 SQL 主键作为路由主键；
@@ -78,9 +78,9 @@
 可先在终端执行以下脚本做前置校验：
 
 ```bash
-python sql-to-flask-restfulapi-scaffold/resources/tools/validate_template_context.py sql-to-flask-restfulapi-scaffold/resources/config/template_context_example.json
-python sql-to-flask-restfulapi-scaffold/resources/tools/preview_generation_plan.py test/study_flask_api.sql
-python sql-to-flask-restfulapi-scaffold/resources/tools/render_preview_bundle.py
+python sql-to/sql-to-flask-restfulapi-scaffold/resources/tools/validate_template_context.py sql-to/sql-to-flask-restfulapi-scaffold/resources/config/template_context_example.json
+python sql-to/sql-to-flask-restfulapi-scaffold/resources/tools/preview_generation_plan.py ./schema.sql
+python sql-to/sql-to-flask-restfulapi-scaffold/resources/tools/render_preview_bundle.py
 ```
 
 ## 7. 常见问题

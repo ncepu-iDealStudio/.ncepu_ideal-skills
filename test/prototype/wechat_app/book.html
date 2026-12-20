@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>图书详情 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="book">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 图书详情 ==================== -->
+        <div id="page-book" class="page active content-area no-scrollbar bg-gray-50 has-bottom-action">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('library')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">图书详情</h1>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border flex gap-3">
+                <div class="tpl-cover" style="background:#f7d9cf;width:80px;height:110px;font-size:36px">🌹</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-base font-bold text-gray-900">傲慢与偏见</div>
+                    <div class="text-11 text-gray-500 mt-1">Pride and Prejudice</div>
+                    <div class="text-11 text-gray-500 mt-1">Jane Austen · 文学小说 · 1813</div>
+                    <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                    <div class="text-11 text-gray-400 mt-1">难度说明：段落级对照、常见从句与习语，适合有基础的读者（管理员维护 · Q-14）</div>
+                    <div class="text-11 text-gray-400 mt-1">英语 · EPUB / PDF · 2.4 MB</div>
+                    <div class="text-11 text-gray-400 mt-1">12840 次下载 · ⭐ 4.9</div>
+                </div>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border">
+                <div class="text-11 text-gray-500" style="line-height:1.7">19 世纪英国乡绅社会的婚恋与偏见，逐段中英对照，适合精读。</div>
+            </div>
+            <div class="mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border">
+                <h2 class="text-sm font-bold text-gray-900 mb-2">目录</h2>
+                <div class="text-11 text-gray-500" style="line-height:1.9">第一章 尼日斐花园<br>第二章 彬格莱先生<br>第三章 麦里屯舞会</div>
+            </div>
+            <div class="mx-4 mt-3">
+                <h2 class="text-sm font-bold text-gray-900 mb-2">双语样章</h2>
+                <div class="tpl-sample">
+                    <div class="en">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</div>
+                    <div class="zh">凡是有钱的单身汉，总想娶位太太，这已经成了一条举世公认的真理。</div>
+                </div>
+                <div class="tpl-sample">
+                    <div class="en">I have been meditating on the very great pleasure which a pair of fine eyes in the face of a pretty woman can bestow.</div>
+                    <div class="zh">我一直在想，一张漂亮脸蛋上的一双美眼，能给人带来多大的快乐。</div>
+                </div>
+                <p class="tpl-note">同一账号同一本书只扣一次积分，之后再次下载免费（BR-26）</p>
+            </div>
+            <div class="bottom-action flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-gray-500">下载双语版</div>
+                    <div class="text-lg font-black text-gradient">5 积分 / 本</div>
+                </div>
+                <button class="btn-pay card-hover" onclick="showPage('shelf')">立即下载</button>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

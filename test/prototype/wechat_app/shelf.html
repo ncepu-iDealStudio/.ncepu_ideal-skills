@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的书架 · 双语图书制作工具（微信小程序原型）</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="shelf">
+
+    <!-- 左侧页面切换器：由 assets/common.js 依据 NAV_ITEMS 渲染 -->
+    <aside class="switcher" id="switcher"></aside>
+
+    <!-- 手机外框 -->
+    <div class="phone">
+        <div class="notch rounded-b-20"></div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span>10:05</span>
+            <div class="status-icons">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            </div>
+        </div>
+
+        <!-- ==================== 我的书架 ==================== -->
+        <div id="page-shelf" class="page active content-area no-scrollbar bg-gray-50">
+            <div class="px-5 py-3 flex items-center gap-3 bg-white">
+                <button onclick="showPage('library')" class="w-8 h-10 flex items-center justify-center rounded-full bg-gray-100" style="border:none;cursor:pointer;">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-900">我的书架</h1>
+            </div>
+            <div class="mx-4 mt-3 tpl-compare">
+                <span>已下载 <strong>2 本</strong></span>
+                <span>再次下载 <strong>免费</strong></span>
+            </div>
+            <div class="mx-4 mt-3">
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#f7d9cf">🌹</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">傲慢与偏见</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                        <div class="text-11 text-gray-500 mt-1">Jane Austen · 文学小说</div>
+                        <div class="text-11 text-gray-400 mt-1">2026-11-06 23:12 · 首次 5 积分</div>
+                        <div class="mt-2"><span class="tpl-free">再次下载免费</span></div>
+                    </div>
+                </div>
+                <div class="tpl-book" onclick="showPage('book')">
+                    <div class="tpl-cover" style="background:#d9e8f7">📖</div>
+                    <div class="tpl-book-info">
+                        <div class="tpl-book-title">新概念英语 第三册</div>
+                        <div class="tpl-badges mt-1"><span class="tpl-badge-pair">英中双语</span><span class="tpl-badge-level lv-中级">中级</span></div>
+                        <div class="text-11 text-gray-500 mt-1">L. G. Alexander · 语言学习</div>
+                        <div class="text-11 text-gray-400 mt-1">2026-11-06 22:48 · 首次 5 积分</div>
+                        <div class="mt-2"><span class="tpl-free">再次下载免费</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mx-4 mt-3 bg-indigo-50 rounded-2xl p-4 border">
+                <div class="text-xs font-bold text-purple mb-1_5">计费说明</div>
+                <ul class="text-11 text-gray-500" style="line-height:1.7;">
+                    <li>· 书库下载 5 积分 / 本，同一账号同一本书只扣一次</li>
+                    <li>· 上传加工新书 10 积分 / 本；先搜书库可省一半</li>
+                    <li>· 下载需登录；扣分流水以 DL_ 前缀标识</li>
+                </ul>
+            </div>
+            <div class="text-center mt-5 mb-2">
+                <p class="tpl-note">本页为静态视觉稿，交互实现见 wechat_app/pages/shelf 与 desktop 原型</p>
+            </div>
+        </div>
+
+        <!-- 底部 tabBar：由 assets/common.js 依据 TABS 渲染 -->
+        <div class="tab-bar" id="tabbar"></div>
+
+        <!-- 轻提示 -->
+        <div class="toast-box" id="toast"></div>
+    </div>
+
+    <script src="assets/common.js"></script>
+</body>
+</html>

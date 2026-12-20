@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双语书库 · 双语图书制作工具 PC Web v2.4</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appHeader"></div>
+
+<div class="wrap">
+  <div class="banner">
+    <h1>先搜书库，省一半积分</h1>
+    <p>已有加工好的双语对照版？直接下载即可；没有再上传加工，全程段落级「原文 / 译文」对照。</p>
+    <div class="fee-compare">
+      <div class="fee-card hot"><strong>5 积分 / 本</strong><span>书库现成双语书 · 直接下载 · 重复下载免费</span></div>
+      <div class="fee-card"><strong>10 积分 / 本</strong><span>上传自己的外文电子书 · 加工成双语对照版</span></div>
+    </div>
+  </div>
+
+  <div class="page-title">双语书库</div>
+  <div class="page-sub">一级分类按语言对（英中 / 日中 / 法中双语），每个语言对下再按阅读难度分级展示（BR-30 / BR-31 / BR-32）。</div>
+
+  <!-- 一级分类：语言对 -->
+  <div class="pair-tabs" id="pairTabs"></div>
+
+  <div class="library-layout">
+    <aside class="side">
+      <h3>学科标签</h3>
+      <div id="subjectList"></div>
+      <div class="side-note">
+        计费口径（BR-32）<br>
+        加工 <strong>10 积分 / 本</strong><br>
+        书库下载 <strong>5 积分 / 本</strong><br>
+        同一本书重复下载免费<br><br>
+        共 <span id="bookTotal">—</span> 本双语书 · 原型 Mock 数据
+      </div>
+    </aside>
+
+    <div class="main-panel">
+      <div class="toolbar">
+        <div class="search">
+          <span class="ico">🔍</span>
+          <input id="kw" placeholder="搜索中文书名 / 原书名 / 作者，例如 Pride、Austen、计算机" oninput="setKeyword(this.value)">
+        </div>
+        <select class="sel" id="sortSel" onchange="navTo({sort:this.value})">
+          <option value="hot">热门优先</option>
+          <option value="rating">评分优先</option>
+          <option value="new">最新出版</option>
+        </select>
+        <button class="btn btn-ghost" onclick="clearFilter()">清除筛选</button>
+      </div>
+
+      <!-- 二级分级：阅读难度 -->
+      <div class="level-bar" id="levelBar"></div>
+
+      <div class="result-meta" id="resultMeta"></div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/library-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+/* v2.4 书库首页：筛选状态放在 URL query，便于分享链接与后续按页开发 */
+var st = { pair: '全部', level: '', subject: '全部学科', sort: 'hot', keyword: '' };
+(function () {
+  var q = PCB.qs();
+  ['pair', 'level', 'subject', 'sort', 'keyword'].forEach(function (k) { if (q[k]) st[k] = q[k]; });
+})();
+
+function navTo(patch) {
+  var n = {}, k;
+  for (k in st) n[k] = st[k];
+  for (k in patch) n[k] = patch[k];
+  location.href = PCB.href('index.html', n);
+}
+function setKeyword(v) { st.keyword = v; renderResults(); }
+function clearFilter() { location.href = 'index.html'; }
+
+function renderFilters() {
+  document.getElementById('pairTabs').innerHTML = LIBRARY_PAIRS.map(function (p) {
+    return '<button class="pair-tab' + (st.pair === p ? ' on' : '') +
+      '" onclick="navTo({pair:\'' + p + '\'})">' + p +
+      '<span class="n">' + PCDB.countByPair(p) + ' 本</span></button>';
+  }).join('');
+  document.getElementById('subjectList').innerHTML = SUBJECT_TAGS.map(function (s) {
+    return '<button class="cat' + (st.subject === s ? ' on' : '') +
+      '" onclick="navTo({subject:\'' + s + '\'})">' + s + '</button>';
+  }).join('');
+  var chips = ['<span class="lb-label">阅读难度分级</span>',
+    '<button class="level-chip' + (st.level === '' ? ' on' : '') +
+    '" onclick="navTo({level:\'\'})">全部级别</button>'];
+  LIBRARY_LEVELS.forEach(function (l) {
+    chips.push('<button class="level-chip' + (st.level === l ? ' on' : '') +
+      '" onclick="navTo({level:\'' + l + '\'})">' + l + '</button>');
+  });
+  document.getElementById('levelBar').innerHTML = chips.join('');
+  document.getElementById('sortSel').value = st.sort;
+  document.getElementById('kw').value = st.keyword;
+  document.getElementById('bookTotal').textContent = LIBRARY_BOOKS.length;
+}
+
+function renderResults() {
+  var list = PCDB.searchBooks(st), groups = PCDB.groupByLevel(list);
+  document.getElementById('resultMeta').textContent = '共 ' + list.length + ' 本 · 语言对：' + st.pair +
+    ' · 难度：' + (st.level || '全部级别') + ' · 学科：' + st.subject +
+    (st.keyword ? ' · 关键词「' + st.keyword + '」' : '');
+
+  if (!list.length) {
+    document.getElementById('results').innerHTML =
+      '<div class="empty"><div class="em-ico">🔎</div><h3>书库暂无此书</h3>' +
+      '<p>没有找到匹配的双语版，可以上传你手上的外文原书自己加工。</p>' +
+      '<a class="btn btn-primary" href="upload.html">上传加工此书（10 积分 / 本）</a> ' +
+      '<button class="btn btn-ghost" onclick="clearFilter()">清除筛选</button></div>';
+    return;
+  }
+  var levels = st.level ? [st.level] : LIBRARY_LEVELS;
+  document.getElementById('results').innerHTML = levels.map(function (l) {
+    var arr = groups[l] || [];
+    return '<section class="level-section">' +
+      '<div class="level-head">' + PCB.levelBadge(l) +
+      '<span class="level-note">' + LEVEL_NOTES[l] + '</span>' +
+      '<span class="level-count">' + arr.length + ' 本</span></div>' +
+      (arr.length
+        ? '<div class="grid">' + arr.map(function (b) { return PCB.bookCard(b); }).join('') + '</div>'
+        : '<div class="muted" style="padding:10px 2px">当前筛选条件下暂无该级别的图书。</div>') +
+      '</section>';
+  }).join('');
+}
+
+PCB.init('library');
+renderFilters();
+renderResults();
+</script>
+</body>
+</html>
